@@ -24,9 +24,7 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 
 ## The project in one sentence
 
-_What is your product concept, who is it for, and what's the single bet you're making?_
-
-___
+RouteLogic Velocity is a pilot for fleet coordinators at regional fleets and mid-sized 3PLs. The goal is to validate whether a pre-filled compliance checklist that only requires users to review exceptions can reduce the average compliance-check time by 30% (from 14.6 to 10.2 minutes) without increasing the compliance error rate.
 
 ## How to submit
 
