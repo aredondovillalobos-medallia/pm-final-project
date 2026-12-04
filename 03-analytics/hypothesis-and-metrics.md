@@ -10,16 +10,14 @@
 
 ## Success metrics
 
-| Metric | Type | Target | Why it matters |
-|---|---|---|---|
-| Compliance-check time per coordinator (fixed cohort) | Primary | 14.6 → ≤10.2 min | Direct measure of the friction being addressed |
-| Manual workaround minutes per day | Co-primary (outcome) | 31 → _target to be set_ | Measures the time lost to off-platform workarounds, which is the strategic outcome |
-| Workflow completion rate through Shift Handoff | Secondary | 31% → _target to be set_ | Shows whether more coordinators complete the daily workflow in RouteLogic |
-| Compliance completeness / error rate | Guardrail | _baseline to be set_ | Protects against speed gained by skipping or simplifying required fields |
-| Manager Compliance CSAT | Guardrail | ≥ 3.9 | Protects manager satisfaction with compliance outputs |
-| Core Dispatch CSAT | Guardrail | _baseline to be set_ (currently 4.1) | Protects the step coordinators already rate highly |
-| Coordinator NPS | Long-term (outside 6-week window) | +18 → restore toward baseline; currently −12 | Tracks whether the outcome restores coordinator loyalty |
-| Enterprise churn risk | Long-term (outside 6-week window) | _baseline to be set_ | Tracks whether complexity-driven churn risk declines |
+| Metric | Role | Baseline | Target | Source / basis |
+|---|---|---|---|---|
+| Avg compliance-check time per coordinator | Primary success (initiative signal) | 14.6 min | ≤ 10.2 min (−30%) | Snapshot 2; target is a proposed bet |
+| Shift Handoff completion | Supporting | 31% | ≥ 38% | Snapshot 2; derived: compliance-to-handoff conversion 65% → 80% at current 48% reach |
+| Daily time lost to manual workarounds | Outcome | 31 min/day | ≤ 27 min/day | Snapshot 3; derived: 31 − 4.4 min saved on compliance step (assumes 1:1) |
+| Coordinator Core Dispatch CSAT | Guardrail | 4.1 | ≥ 4.1 | Snapshot 3 |
+| Manager Compliance CSAT | Guardrail | 3.9 | ≥ 3.9 | Snapshot 3 |
+| Compliance error rate | Guardrail | Not in sample data; measure 2 weeks pre-pilot | No increase vs. baseline | Decision, not data |
 
 ## Evidence reconciliation
 
