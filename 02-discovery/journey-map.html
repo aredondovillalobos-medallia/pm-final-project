@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future-State Journey: Fleet Dispatcher</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5b6474;
+    --line: #d7dce5;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --accent: #2f6fdb;
+    --pain: #b42318;
+    --pain-bg: #fdecea;
+    --ok: #137a4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; }
+  header p { margin: 2px 0; color: var(--muted); }
+  .label { font-weight: 600; color: var(--ink); }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 28px 0 8px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 12%;
+    right: 12%;
+    height: 3px;
+    background: var(--line);
+    z-index: 0;
+  }
+  .node {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .dot {
+    width: 36px; height: 36px; margin: 0 auto 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .node h3 { font-size: 15px; margin: 0; }
+  .confidence {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+    margin-top: 4px; padding: 0 4px;
+  }
+  .confidence span:last-child { color: var(--ok); font-weight: 600; }
+
+  /* Stage cards */
+  .stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card h2 { font-size: 18px; margin: 0 0 10px; color: var(--accent); }
+  .card p { margin: 6px 0; }
+  .pain {
+    background: var(--pain-bg);
+    color: var(--pain);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .bullets { margin: 8px 0 0; padding-left: 18px; }
+  .bullets li { margin: 4px 0; }
+  .arrow { color: var(--accent); font-weight: 600; }
+
+  /* Advantages */
+  .advantages { margin-top: 24px; }
+  .advantages h2 { font-size: 20px; margin: 0 0 12px; }
+  .adv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .adv-grid .card h3 { font-size: 16px; margin: 0 0 6px; }
+  .adv-grid .card p { font-size: 14px; color: var(--muted); margin: 0; }
+
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 800px) {
+    .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+    .timeline::before { display: none; }
+    .stages, .adv-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Future-State Journey: Fleet Dispatcher</h1>
+    <p><span class="label">Persona:</span> Fleet dispatcher, mid-size 3PL</p>
+    <p><span class="label">Goal:</span> Keep every driver on the right route, with a live, trustworthy view of every stop</p>
+  </header>
+
+  <section aria-label="Journey timeline">
+    <div class="timeline">
+      <div class="node"><div class="dot">1</div><h3>Reassign Route</h3></div>
+      <div class="node"><div class="dot">2</div><h3>Start Route</h3></div>
+      <div class="node"><div class="dot">3</div><h3>Execute Deliveries</h3></div>
+      <div class="node"><div class="dot">4</div><h3>Trust the Board</h3></div>
+    </div>
+    <div class="confidence">
+      <span>Confidence in the system</span>
+      <span>Rising to high</span>
+    </div>
+  </section>
+
+  <section class="stages" aria-label="Stage details">
+
+    <article class="card">
+      <h2>1. Reassign Route</h2>
+      <p><span class="label">User action:</span> Dispatcher reassigns a route and the driver is notified at once.</p>
+      <p><span class="label">Internal state:</span> "The change is live. I don't need to call or message anyone to confirm it."</p>
+      <div class="pain"><span class="label">Pain point addressed:</span> 8–15 minute propagation lag with no push notification (BUG-2044).</div>
+      <ul class="bullets">
+        <li>Dispatcher reassigns route <span class="arrow">→</span> Driver receives push instantly, without WhatsApp relay.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>2. Start Route</h2>
+      <p><span class="label">User action:</span> Driver starts the reassigned route from the home screen.</p>
+      <p><span class="label">Internal state:</span> "I can begin without searching for the right screen."</p>
+      <div class="pain"><span class="label">Pain point addressed:</span> Core actions buried 2–3 levels deep (BUG-2079; UXR-11).</div>
+      <ul class="bullets">
+        <li>Driver taps Start Route once <span class="arrow">→</span> Work begins without digging through menus.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>3. Execute Deliveries</h2>
+      <p><span class="label">User action:</span> Driver completes each stop, uploads proof, and keeps working without signal.</p>
+      <p><span class="label">Internal state:</span> "I can finish the stop in the rain without fighting the app."</p>
+      <div class="pain"><span class="label">Pain point addressed:</span> Three taps to complete, photo upload failures, blank offline routes, and mid-route crashes (BUG-2055; BUG-2061; BUG-2050; BUG-2031).</div>
+      <ul class="bullets">
+        <li>Driver taps Mark Delivered once <span class="arrow">→</span> Completion logs immediately, even at a rainy doorstep.</li>
+        <li>Photo retries automatically on weak signal <span class="arrow">→</span> Proof reaches the board without retakes.</li>
+        <li>Stop list caches offline <span class="arrow">→</span> Rural routes run without paper backups.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>4. Trust the Board</h2>
+      <p><span class="label">User action:</span> Dispatcher monitors live status and handles exceptions from one view.</p>
+      <p><span class="label">Internal state:</span> "The board is accurate, so I don't need to double-check by phone."</p>
+      <div class="pain"><span class="label">Pain point addressed:</span> Status lag of 20–60 minutes and "in progress" on completed stops (BUG-2072; UXR-09).</div>
+      <ul class="bullets">
+        <li>Dispatcher checks live board <span class="arrow">→</span> Status matches reality, so phone checks stop.</li>
+        <li>Failed stops surface in one view <span class="arrow">→</span> Exceptions get handled without chasing drivers.</li>
+      </ul>
+    </article>
+
+  </section>
+
+  <section class="advantages" aria-label="Competitive advantages">
+    <h2>Competitive Advantages Over the Manual Workaround</h2>
+    <p class="label" style="margin:0 0 12px;color:var(--muted);font-weight:400;">The current workaround is a WhatsApp group, phone calls, and paper manifests.</p>
+    <div class="adv-grid">
+      <div class="card">
+        <h3>1. One source of truth</h3>
+        <p>Reassignments reach the driver's device directly, so no one has to relay or reconcile them in a group chat.</p>
+      </div>
+      <div class="card">
+        <h3>2. Verified status</h3>
+        <p>The board reflects what drivers have done, so dispatchers stop verifying by phone.</p>
+      </div>
+      <div class="card">
+        <h3>3. Works without signal</h3>
+        <p>Offline route caching removes the need for paper manifests, so the digital route is always available.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    This journey is a target state. Each stage depends on the matching bug fixes and is not validated until those fixes ship.
+  </footer>
+
+</div>
+</body>
+</html>
