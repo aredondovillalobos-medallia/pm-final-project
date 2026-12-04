@@ -10,11 +10,14 @@
 
 ## Success metrics
 
-| Metric | Type | Target | Why it matters |
-|---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+| Metric | Role | Baseline | Target | Source / basis |
+|---|---|---|---|---|
+| Avg compliance-check time per coordinator | Primary success (initiative signal) | 14.6 min | ≤ 10.2 min (−30%) | Snapshot 2; target is a proposed bet |
+| Shift Handoff completion | Supporting | 31% | ≥ 38% | Snapshot 2; derived: compliance-to-handoff conversion 65% → 80% at current 48% reach |
+| Daily time lost to manual workarounds | Outcome | 31 min/day | ≤ 27 min/day | Snapshot 3; derived: 31 − 4.4 min saved on compliance step (assumes 1:1) |
+| Coordinator Core Dispatch CSAT | Guardrail | 4.1 | ≥ 4.1 | Snapshot 3 |
+| Manager Compliance CSAT | Guardrail | 3.9 | ≥ 3.9 | Snapshot 3 |
+| Compliance error rate | Guardrail | Not in sample data; measure 2 weeks pre-pilot | No increase vs. baseline | Decision, not data |
 
 ## Evidence reconciliation
 
