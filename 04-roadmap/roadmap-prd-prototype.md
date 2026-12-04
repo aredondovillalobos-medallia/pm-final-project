@@ -77,7 +77,7 @@ Pilot prerequisite (not scored): 2-week pre-pilot baseline of compliance time an
 
 **Vision:** A coordinator completes a compliance check by confirming a pre-filled record and reviewing only the exceptions.
 
-**Press release (draft).** Fleet coordinators spend 14.6 minutes on each compliance check, against a 3.0-minute benchmark, and only 48% of coordinators reach that step at all. The rest work around it in spreadsheets, texts, and the WhatsApp group that dispatch already uses as its real system. The One-Click Compliance Checklist moves the data a coordinator already has in the dispatch record into the checklist, so the coordinator no longer re-keys it. Clean records show as a summary; only missing, invalid, or rule-failing fields need attention.
+**Press release (draft).** Fleet coordinators spend 14.6 minutes on each compliance check, against a 3.0-minute benchmark, and only 48% of coordinators reach that step at all. Our data does not show where the rest go; M2 research shows dispatch coordination already runs through a WhatsApp group. The One-Click Compliance Checklist moves the data a coordinator already has in the dispatch record into the checklist, so the coordinator no longer re-keys it. Clean records show as a summary; only missing, invalid, or rule-failing fields need attention.
 
 The pilot runs at three accounts for four weeks, then a two-week readout. Every coordinator confirms the same compliance record as today, so managers and auditors see no change in what is stored. Only the time to produce it changes.
 
@@ -130,6 +130,7 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 | The coordinator presses Confirm | The record saves in today's format, the end time is logged, and the confirmation screen shows the elapsed time. |
 | The coordinator leaves before confirming | The check stays unconfirmed. No record is saved, and the start time is discarded. |
 | The coordinator presses Undo in the same session | The confirmation is reversed and the check returns to the checklist. |
+| The coordinator confirms again after Undo | Elapsed time runs from the original open to the latest confirm, and the undo is logged as an event (proposed, to validate). |
 
 **Technical constraints (what not to build)**
 - No external APIs. Pre-fill reads only the dispatch record already in the app.
@@ -172,6 +173,11 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 **Open items**
 - **Assumption to validate:** the time sink is re-keying and line-by-line review. The 14.6-min total has no step breakdown in our files. The 2-week pre-pilot baseline should capture time per field or per step to confirm or replace this assumption.
 - **Per-account mandatory-field rules:** owned by the CS lead. Required fields in the prototype are illustrative only.
+- **Measurement unit:** The 14.6-min baseline is the Log Compliance Checks step in Snapshot 2, but FR6 logs time per check. Define the unit, and take the pre-pilot baseline in the same unit before judging −30%.
+- **Abandoned checks:** Leaving mid-check discards the start time, so abandoned checks are excluded from the average. Track them as a separate count.
+- **Undo audit trail:** Decide whether Undo keeps an audit-trail entry. A saved compliance record must not be silently deleted.
+- **"Compliance error rate" definition:** Not defined or baselined in our files. CS lead to define it before the baseline is taken.
+- **Dispatch-to-checklist field mapping:** Not in our files. Owner: engineering and the CS lead.
 
 ## Wireframes / prototype
 
