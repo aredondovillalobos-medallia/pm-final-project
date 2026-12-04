@@ -99,8 +99,9 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 
 3. **As a** fleet coordinator, **I want** to confirm a check with one explicit action after seeing a summary, **so that** I complete a pass quickly and know exactly what I am confirming.
    - Given all exceptions are resolved, when I press Confirm, then a summary of every field and its value appears before anything is saved.
-   - Given I accept the summary, when I press Confirm, then the record saves in today's compliance format and my end time is logged.
-   - Given I confirmed by mistake, when I press Undo in the same session, then the confirmation is reversed.
+   - Given I accept the summary, when I press Confirm, then the compliance record saves with today's fields only, and the confirm event, elapsed time, and edited-field flags go to the measurement log.
+   - Given I confirmed by mistake, when I press Undo on the confirmation screen, then the check returns to the checklist with my edits and original start time kept, the saved record is marked undone and retained (not deleted), and an "undone" event is logged.
+   - Given I confirm again after Undo, then elapsed time runs from the original open to the final confirm.
 
 **Screens to build (exactly 3)**
 
@@ -112,10 +113,10 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 
 1. **FR1 · Pre-fill.** 100% of dispatch-record fields that are mapped to the checklist are pre-filled, and each carries a source label. No mapped field is filled by inference.
 2. **FR2 · Exception definition.** A field is an exception if it is missing, invalid, or fails a mandatory-field rule. Exceptions are listed first. Clean items remain visible in the collapsed summary; none are hidden.
-3. **FR3 · Mandatory-field block.** Submit is blocked while any field marked required in the account's current compliance checklist is empty or invalid. Required fields are read from the account's checklist configuration, not hard-coded.
+3. **FR3 · Mandatory-field block.** Submit is blocked while any field marked required in the account's current compliance checklist is empty or invalid. Required fields are read from the account's checklist configuration, not hard-coded. "Empty" means blank after trimming whitespace; values are trimmed before validation.
 4. **FR4 · Explicit confirm.** Confirm is a separate action that follows a summary of all fields. Nothing auto-submits. Confirm is disabled while any exception remains.
-5. **FR5 · Record parity.** The saved record has the same fields, types, and format as today's checklist record. Zero new stored fields and zero changed fields. Managers and audits see no change.
-6. **FR6 · Time logging.** Each check logs a start time when opened and an end time when confirmed, per coordinator and per check, so compliance time can be measured against the baseline.
+5. **FR5 · Record parity.** The saved compliance record keeps today's fields only: no timestamps and no measurement data are written to it. Zero new stored fields and zero changed fields. Managers and audits see no change. (Whether today's record already holds timestamps is an open item.)
+6. **FR6 · Measurement log.** Timing (start on open, end on confirm), coordinator ID, edited-field flags, and undo and abandon events go to a separate measurement log, per coordinator and per check, so compliance time can be measured against the baseline.
 7. **FR7 · Compliance rules unchanged.** The set of required checks and the content of each rule are not modified by this feature.
 
 **Smart behaviors (If / Then)**
@@ -125,12 +126,12 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 | All mapped fields are valid and present | Fields collapse into the clean summary; "Review and confirm" is enabled after exceptions are cleared (none here). |
 | A required field is empty in the dispatch record | It appears as an exception at the top; "Review and confirm" is disabled; focus moves to the first exception. |
 | A pre-filled value fails validation | It appears as an exception with the failure reason. The value is not auto-corrected. |
-| The coordinator edits a pre-filled value | Its source label changes to "Edited by coordinator." The edit is included in the confirm summary. |
+| The coordinator edits a pre-filled value | Its source label changes to "Edited by coordinator." The edit is included in the confirm summary. If the value is restored to the original, the label returns to "From dispatch record." The clean-fields panel stays open. |
 | The coordinator presses Review and confirm | The summary of all fields appears. Nothing is saved yet. |
-| The coordinator presses Confirm | The record saves in today's format, the end time is logged, and the confirmation screen shows the elapsed time. |
-| The coordinator leaves before confirming | The check stays unconfirmed. No record is saved, and the start time is discarded. |
-| The coordinator presses Undo in the same session | The confirmation is reversed and the check returns to the checklist. |
-| The coordinator confirms again after Undo | Elapsed time runs from the original open to the latest confirm, and the undo is logged as an event (proposed, to validate). |
+| The coordinator presses Confirm | The compliance record saves with today's fields only. The confirm event, elapsed time, and edited-field flags go to the measurement log. The confirmation screen shows the elapsed time from the original open. |
+| The coordinator leaves before confirming | The check stays unconfirmed. No record is saved, the start time is discarded, and an "abandoned" event is logged. |
+| The coordinator presses Undo on the confirmation screen | The check returns to the checklist with edits and the original start time kept. The saved record is marked undone and retained, and an "undone" event is logged. |
+| The coordinator confirms again after Undo | Elapsed time runs from the original open to the final confirm. The new save is marked active; the undone record stays retained. |
 
 **Technical constraints (what not to build)**
 - No external APIs. Pre-fill reads only the dispatch record already in the app.
@@ -156,8 +157,9 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 **Edge cases**
 - **Unhappy path: dispatch record missing a mapped field.** The field shows as an exception. It is never defaulted to a guessed value.
 - **Unhappy path: invalid pre-filled value.** Exception with reason. No silent correction.
-- **Unhappy path: coordinator leaves mid-check.** Unconfirmed; no partial record saved; start time discarded.
-- **Unhappy path: confirmation undone after the session ends.** Not supported. Undo works only within the same session, so the record is not reversed after that.
+- **Unhappy path: coordinator leaves mid-check.** Unconfirmed; no partial record saved; start time discarded; logged as abandoned and excluded from the average.
+- **Unhappy path: whitespace-only value.** Trimmed before validation, so a value that is blank after trimming counts as missing and blocks submit.
+- **Unhappy path: Undo after moving on.** Undo is offered on the confirmation screen only. Once the coordinator presses Next check, a wrong save is not reversed in the prototype; the retained record and the correction path are an open item.
 - **Safety and hallucination guard.** Pre-fill copies values from the dispatch record only. If a value is absent, the field stays empty and blocks submit. No value is generated or inferred.
 - **Rubber-stamp risk.** Confirm is per check in v1. Batch confirm (Could Have) is deferred because it raises the risk of approving checks without reading them.
 
@@ -178,6 +180,7 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 - **Undo audit trail:** Decide whether Undo keeps an audit-trail entry. A saved compliance record must not be silently deleted.
 - **"Compliance error rate" definition:** Not defined or baselined in our files. CS lead to define it before the baseline is taken.
 - **Dispatch-to-checklist field mapping:** Not in our files. Owner: engineering and the CS lead.
+- **Timestamps in today's record:** Confirm with engineering whether today's compliance record already contains timestamps. If it does, its existing fields stay as they are, and the measurement log stays separate.
 
 ## Wireframes / prototype
 

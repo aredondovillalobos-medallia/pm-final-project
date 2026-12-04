@@ -85,6 +85,9 @@
 (function () {
   "use strict";
 
+  // Illustrative coordinator ID for the measurement log. Not a real identifier.
+  var COORDINATOR_ID = "COORD-DEMO-01";
+
   // Illustrative required fields. These are NOT real compliance rules.
   // Per-account rules are an open item for the CS lead.
   var FIELDS = [
@@ -102,26 +105,50 @@
     { id: "C-103", record: { driver: "Driver C-08", vehicle: "TRK-12", route: "R-405", shift: "25:00", preTrip: "Yes" } }
   ];
 
-  // Prototype state (useState-style: held in memory only).
+  // Prototype state (held in memory only; no persistence).
   var state = {
     view: "list",            // "list" | "check" | "done"
     checks: SAMPLE.map(function (c) { return { id: c.id, record: c.record, status: "ready" }; }),
-    cur: null,               // { id, original, values, edited, startedAt, showSummary }
-    log: [],                 // confirmed checks this session: { id, seconds, record }
+    cur: null,               // { id, original, values, startedAt, showSummary, cleanOpen }
+    timers: {},              // check id -> original open time (ms); removed on abandon or confirm
+    records: [],             // compliance records: { check_id, fields, status: "active" | "undone" }
+    events: [],              // measurement log: { ts, event, check_id, coordinator_id, ... }
+    last: null,              // snapshot of the latest confirm, used by Undo
     notice: ""
   };
   var timerId = null;
+
+  // Trim before validating. Blank after trimming counts as empty.
+  function clean(v) { return (v === undefined || v === null ? "" : String(v)).trim(); }
 
   function exceptionsOf(values) {
     var out = [];
     FIELDS.forEach(function (f) {
       if (!f.required) return;
-      var v = values[f.key];
+      var v = clean(values[f.key]);
       if (!v) out.push({ f: f, reason: "Missing" });
       else if (f.pattern && !f.pattern.test(v)) out.push({ f: f, reason: "Invalid" });
       else if (f.options && f.options.indexOf(v) === -1) out.push({ f: f, reason: "Invalid" });
     });
     return out;
+  }
+
+  function changedKeys(values, original) {
+    return FIELDS.map(function (f) { return f.key; }).filter(function (k) {
+      return clean(values[k]) !== clean(original[k]);
+    });
+  }
+
+  // Label follows the comparison with the original, so restoring a value restores its label.
+  function sourceLabel(cur, key) {
+    if (clean(cur.values[key]) !== clean(cur.original[key])) return "Edited by coordinator";
+    return clean(cur.original[key]) ? "From dispatch record" : "Not in dispatch record";
+  }
+
+  function logEvent(name, checkId, extra) {
+    var e = { ts: new Date().toISOString(), event: name, check_id: checkId, coordinator_id: COORDINATOR_ID };
+    Object.keys(extra || {}).forEach(function (k) { e[k] = extra[k]; });
+    state.events.push(e);
   }
 
   function h(tag, attrs, kids) {
@@ -131,7 +158,6 @@
       else if (k === "on") Object.keys(attrs.on).forEach(function (ev) { n.addEventListener(ev, attrs.on[ev]); });
       else if (k === "cls") n.className = attrs[k];
       else if (k === "disabled") n.disabled = !!attrs[k];
-      else if (k === "checked") n.checked = !!attrs[k];
       else n.setAttribute(k, attrs[k]);
     });
     (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
@@ -143,12 +169,19 @@
     return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
   }
 
-  function sourceLabel(cur, key) {
-    if (cur.edited[key]) return "Edited by coordinator";
-    return cur.original[key] ? "From dispatch record" : "Not in dispatch record";
-  }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  function elapsedSec(startedAt) { return (Date.now() - startedAt) / 1000; }
+  function countEvents(name) { return state.events.filter(function (e) { return e.event === name; }).length; }
+  function confirmedCount() { return state.checks.filter(function (c) { return c.status === "confirmed"; }).length; }
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function startTimer() {
+    stopTimer();
+    timerId = setInterval(function () {
+      var t = document.getElementById("timer");
+      if (t && state.cur) t.textContent = fmt(elapsedSec(state.cur.startedAt));
+    }, 1000);
+  }
 
   function setNotice(msg) { state.notice = msg; }
 
@@ -166,7 +199,7 @@
     var panel = h("div", { cls: "panel" });
     panel.appendChild(h("h2", { text: "Today's checks" }));
     var ready = state.checks.filter(function (c) { return c.status !== "confirmed"; }).length;
-    panel.appendChild(h("p", { cls: "muted", text: ready + " to complete · " + state.log.length + " confirmed this session" }));
+    panel.appendChild(h("p", { cls: "muted", text: ready + " to complete · " + confirmedCount() + " confirmed · Abandoned: " + countEvents("abandoned") }));
     state.checks.forEach(function (c) {
       var ex = exceptionsOf(c.record).length;
       var badge = c.status === "confirmed"
@@ -190,15 +223,11 @@
 
   function startCheck(id) {
     var c = state.checks.filter(function (x) { return x.id === id; })[0];
-    state.cur = { id: id, original: c.record, values: Object.assign({}, c.record), edited: {}, startedAt: Date.now(), showSummary: false };
+    if (!state.timers[id]) { state.timers[id] = Date.now(); logEvent("opened", id); }
+    state.cur = { id: id, original: c.record, values: Object.assign({}, c.record), startedAt: state.timers[id], showSummary: false, cleanOpen: false };
     state.view = "check";
     render();
-    stopTimer();
-    timerId = setInterval(function () {
-      var t = document.getElementById("timer");
-      if (t && state.cur) t.textContent = fmt((Date.now() - state.cur.startedAt) / 1000);
-      else stopTimer();
-    }, 1000);
+    startTimer();
   }
 
   // SCREEN 2 · Feature core: the checklist
@@ -208,26 +237,30 @@
     var panel = h("div", { cls: "panel" });
 
     panel.appendChild(h("div", { cls: "row" }, [
-      h("div", null, [h("h2", { text: "Check " + cur.id }), h("div", { cls: "muted" }, [document.createTextNode("Elapsed "), h("span", { id: "timer", cls: "timer", text: fmt((Date.now() - cur.startedAt) / 1000) })])]),
-      h("button", { type: "button", text: "Back to list (discards this check)", on: { click: function () { leaveCheck(); } } })
+      h("div", null, [
+        h("h2", { text: "Check " + cur.id }),
+        h("div", { cls: "muted" }, [document.createTextNode("Elapsed since open "), h("span", { id: "timer", cls: "timer", text: fmt(elapsedSec(cur.startedAt)) })])
+      ]),
+      h("button", { type: "button", text: "Back to list (discards this check)", on: { click: leaveCheck } })
     ]));
 
     // Exceptions first
     panel.appendChild(h("h2", { text: ex.length ? ex.length + " exception" + (ex.length > 1 ? "s" : "") + " to resolve" : "No exceptions" }));
     if (!ex.length) panel.appendChild(h("p", { cls: "muted", text: "All required fields are present and valid." }));
     ex.forEach(function (e) {
-      var input = inputFor(e.f, cur);
       panel.appendChild(h("div", { cls: "field" }, [
         h("div", null, [h("span", { cls: "label", text: e.f.label }), h("span", { cls: "reason b-err", text: e.reason })]),
-        input
+        inputFor(e.f, cur)
       ]));
     });
 
-    // Clean items: collapsed summary, never hidden
-    var clean = FIELDS.filter(function (f) { return ex.every(function (e) { return e.f.key !== f.key; }); });
+    // Clean items: collapsed summary, never hidden. Stays open across edits.
+    var clean_ = FIELDS.filter(function (f) { return ex.every(function (e) { return e.f.key !== f.key; }); });
     var det = h("details", { style: "margin-top:12px" });
-    det.appendChild(h("summary", { text: "Clean fields (" + clean.length + ") · expand to review or edit" }));
-    clean.forEach(function (f) {
+    det.open = !!cur.cleanOpen;
+    det.addEventListener("toggle", function () { cur.cleanOpen = det.open; });
+    det.appendChild(h("summary", { text: "Clean fields (" + clean_.length + ") · expand to review or edit" }));
+    clean_.forEach(function (f) {
       det.appendChild(h("div", { cls: "field" }, [
         h("div", null, [h("div", { cls: "label", text: f.label }), h("div", { cls: "src", text: sourceLabel(cur, f.key) })]),
         inputFor(f, cur)
@@ -236,11 +269,12 @@
     panel.appendChild(det);
 
     // Explicit confirm: disabled while any exception remains
-    var reviewBtn = h("button", {
-      cls: "primary", type: "button", text: "Review and confirm", disabled: ex.length > 0,
-      on: { click: function () { cur.showSummary = true; render(); } }
-    });
-    panel.appendChild(h("div", { cls: "actions" }, [reviewBtn]));
+    panel.appendChild(h("div", { cls: "actions" }, [
+      h("button", {
+        cls: "primary", type: "button", text: "Review and confirm", disabled: ex.length > 0,
+        on: { click: function () { cur.showSummary = true; render(); } }
+      })
+    ]));
     app.appendChild(panel);
 
     // Confirm summary: what is being confirmed, before anything saves
@@ -249,7 +283,7 @@
       sum.appendChild(h("h2", { text: "Confirm summary (nothing saved yet)" }));
       var tbl = h("table", null, [h("tr", null, [h("th", { text: "Field" }), h("th", { text: "Value" }), h("th", { text: "Source" })])]);
       FIELDS.forEach(function (f) {
-        tbl.appendChild(h("tr", null, [h("td", { text: f.label }), h("td", { text: cur.values[f.key] }), h("td", { cls: "src", text: sourceLabel(cur, f.key) })]));
+        tbl.appendChild(h("tr", null, [h("td", { text: f.label }), h("td", { text: clean(cur.values[f.key]) }), h("td", { cls: "src", text: sourceLabel(cur, f.key) })]));
       });
       sum.appendChild(tbl);
       sum.appendChild(h("div", { cls: "actions" }, [
@@ -261,10 +295,9 @@
   }
 
   function inputFor(f, cur) {
-    var v = cur.values[f.key] || "";
+    var v = clean(cur.values[f.key]);
     var onchange = function (e) {
-      cur.values[f.key] = e.target.value;
-      if (e.target.value !== cur.original[f.key]) cur.edited[f.key] = true;
+      cur.values[f.key] = clean(e.target.value);
       cur.showSummary = false;
       render();
     };
@@ -277,59 +310,114 @@
     return h("input", { "aria-label": f.label, type: "text", value: v, on: { change: onchange } });
   }
 
+  // Back to list: start time discarded, logged as abandoned, excluded from the average.
   function leaveCheck() {
+    var id = state.cur.id;
+    var secs = elapsedSec(state.cur.startedAt);
     stopTimer();
+    delete state.timers[id];
+    logEvent("abandoned", id, { elapsed_s: round1(secs) });
     state.cur = null;
     state.view = "list";
-    setNotice("Check left unconfirmed. No record was saved and the start time was discarded.");
+    setNotice("Check left unconfirmed. Start time discarded and logged as abandoned. No record saved.");
     render();
   }
 
-  // Save: same record shape for every check, illustrative of today's format
+  // Confirm: compliance record keeps today's fields only; timing and flags go to the measurement log.
   function confirmCheck() {
     var cur = state.cur;
-    var seconds = (Date.now() - cur.startedAt) / 1000;
     stopTimer();
-    var record = { check_id: cur.id, driver: cur.values.driver, vehicle: cur.values.vehicle, route: cur.values.route, shift: cur.values.shift, pre_trip: cur.values.preTrip, started_at: new Date(cur.startedAt).toISOString(), ended_at: new Date().toISOString() };
+    var v = {};
+    FIELDS.forEach(function (f) { v[f.key] = clean(cur.values[f.key]); });
+    var fields = { check_id: cur.id, driver: v.driver, vehicle: v.vehicle, route: v.route, shift: v.shift, pre_trip: v.preTrip };
+    state.records.push({ check_id: cur.id, fields: fields, status: "active" });
+
+    var secs = round1(elapsedSec(cur.startedAt));
+    logEvent("confirmed", cur.id, { elapsed_s: secs, edited_fields: changedKeys(cur.values, cur.original) });
+    state.last = {
+      check_id: cur.id, recordIndex: state.records.length - 1, values: Object.assign({}, cur.values),
+      original: cur.original, startedAt: cur.startedAt, cleanOpen: cur.cleanOpen, elapsed_s: secs
+    };
+    delete state.timers[cur.id];
     state.checks.forEach(function (c) { if (c.id === cur.id) c.status = "confirmed"; });
-    state.log.push({ id: cur.id, seconds: seconds, record: record });
-    state.lastId = cur.id;
     state.cur = null;
     state.view = "done";
     render();
   }
 
+  // Undo: back to the checklist with edits and original start time kept. Record retained as undone.
+  function undoLast() {
+    var last = state.last;
+    if (!last) return;
+    state.records[last.recordIndex].status = "undone";
+    state.checks.forEach(function (c) { if (c.id === last.check_id) c.status = "ready"; });
+    logEvent("undone", last.check_id, { edited_fields: changedKeys(last.values, last.original) });
+    state.timers[last.check_id] = last.startedAt;
+    state.cur = {
+      id: last.check_id, original: last.original, values: Object.assign({}, last.values),
+      startedAt: last.startedAt, showSummary: false, cleanOpen: last.cleanOpen
+    };
+    state.last = null;
+    state.view = "check";
+    setNotice("Confirmation undone. Your edits and the original start time are kept. The saved record is marked undone and retained.");
+    render();
+    startTimer();
+  }
+
   // SCREEN 3 · Success / confirmation
   function renderDone(app) {
-    var last = state.log[state.log.length - 1];
+    var last = state.last;
+    if (!last) { state.view = "list"; renderList(app); return; }
+    var rec = state.records[last.recordIndex];
+
     var panel = h("div", { cls: "panel" });
-    panel.appendChild(h("h2", { text: "Confirmed " + last.id }));
-    panel.appendChild(h("p", { text: "Elapsed for this check: " + fmt(last.seconds) + " (demo speed)." }));
-    panel.appendChild(h("h2", { text: "Saved record (illustrative shape)" }));
-    panel.appendChild(h("pre", { cls: "muted", style: "white-space:pre-wrap", text: JSON.stringify(last.record, null, 2) }));
+    panel.appendChild(h("h2", { text: "Confirmed " + last.check_id }));
+    panel.appendChild(h("p", { text: "Elapsed from original open to final confirm: " + fmt(last.elapsed_s) + " (demo speed)." }));
+    panel.appendChild(h("h2", { text: "Compliance record (today's fields only)" }));
+    panel.appendChild(h("pre", { cls: "muted", style: "white-space:pre-wrap", text: JSON.stringify(rec.fields, null, 2) }));
+    panel.appendChild(h("p", { cls: "muted", text: "Status: " + rec.status }));
+
+    var history = state.records.filter(function (r) { return r.check_id === last.check_id; });
+    if (history.length > 1) {
+      panel.appendChild(h("p", { cls: "muted", text: "Records for " + last.check_id + " this session: " + history.map(function (r) { return r.status === "active" ? "Active" : "Undone (retained)"; }).join(", ") + "." }));
+    }
     panel.appendChild(h("div", { cls: "actions" }, [
       h("button", { type: "button", text: "Undo (this session only)", on: { click: undoLast } }),
-      h("button", { cls: "primary", type: "button", text: "Next check", on: { click: function () { state.view = "list"; render(); } } })
+      h("button", { cls: "primary", type: "button", text: "Next check", on: { click: function () { state.last = null; state.view = "list"; render(); } } })
     ]));
     app.appendChild(panel);
 
-    // Simulated pilot log: session-level average vs target
-    var avg = state.log.reduce(function (s, x) { return s + x.seconds; }, 0) / state.log.length;
-    var logPanel = h("div", { cls: "panel" });
-    logPanel.appendChild(h("h2", { text: "Pilot log (this session, simulated)" }));
-    var tbl = h("table", null, [h("tr", null, [h("th", { text: "Check" }), h("th", { text: "Elapsed" })])]);
-    state.log.forEach(function (x) { tbl.appendChild(h("tr", null, [h("td", { text: x.id }), h("td", { text: fmt(x.seconds) })])); });
-    logPanel.appendChild(tbl);
-    logPanel.appendChild(h("p", { cls: "muted", text: "Average: " + fmt(avg) + " across " + state.log.length + " check(s). Pilot target: ≤10.2 min; baseline: 14.6 min." }));
-    app.appendChild(logPanel);
-  }
+    // Measurement log: separate from the compliance record
+    var mlog = h("div", { cls: "panel" });
+    mlog.appendChild(h("h2", { text: "Measurement log (separate from the compliance record)" }));
+    var mt = h("table", null, [h("tr", null, [h("th", { text: "Time (UTC)" }), h("th", { text: "Event" }), h("th", { text: "Check" }), h("th", { text: "Elapsed (s)" }), h("th", { text: "Edited fields" })])]);
+    state.events.forEach(function (e) {
+      mt.appendChild(h("tr", null, [
+        h("td", { text: e.ts.replace("T", " ").slice(11, 19) }),
+        h("td", { text: e.event }),
+        h("td", { text: e.check_id }),
+        h("td", { text: e.elapsed_s !== undefined ? String(e.elapsed_s) : "" }),
+        h("td", { text: e.edited_fields ? (e.edited_fields.join(", ") || "none") : "" })
+      ]));
+    });
+    mlog.appendChild(mt);
+    app.appendChild(mlog);
 
-  function undoLast() {
-    var last = state.log.pop();
-    state.checks.forEach(function (c) { if (c.id === last.id) c.status = "ready"; });
-    state.view = "list";
-    setNotice("Confirmation undone for " + last.id + ". The check is back in today's list.");
-    render();
+    // Pilot log: counts and average over confirmed checks only
+    var lastConfirmed = {};
+    state.events.forEach(function (e) { if (e.event === "confirmed") lastConfirmed[e.check_id] = e.elapsed_s; });
+    var times = Object.keys(lastConfirmed).filter(function (id) {
+      return state.checks.some(function (c) { return c.id === id && c.status === "confirmed"; });
+    }).map(function (id) { return lastConfirmed[id]; });
+    var avg = times.length ? times.reduce(function (s, x) { return s + x; }, 0) / times.length : 0;
+
+    var plog = h("div", { cls: "panel" });
+    plog.appendChild(h("h2", { text: "Pilot log (this session, simulated)" }));
+    plog.appendChild(h("p", { text: "Confirmed: " + confirmedCount() + " · Undone: " + countEvents("undone") + " · Abandoned: " + countEvents("abandoned") }));
+    plog.appendChild(h("p", { cls: "muted", text: times.length
+      ? "Average elapsed across " + times.length + " confirmed check(s): " + fmt(avg) + ". Pilot target ≤10.2 min; baseline 14.6 min. Abandoned checks are excluded."
+      : "No confirmed checks yet. Pilot target ≤10.2 min; baseline 14.6 min." }));
+    app.appendChild(plog);
   }
 
   // Theme toggle: light by default, follows OS preference on first load
