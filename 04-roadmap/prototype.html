@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1a · One-Click Compliance Checklist (prototype)</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f4f6f9; --border: #c5ccd6;
+    --text: #1a1a1a;   /* 17.4:1 on --bg */
+    --muted: #3d4450;  /* 9.8:1 on --bg, 9.1:1 on --surface */
+    --link: #1d4ed8;   /* 6.7:1 on --bg */
+    --focus: #1d4ed8;
+    --ok-bg: #dcfce7; --ok-fg: #14532d;        /* 8.3:1 */
+    --warn-bg: #fef3c7; --warn-fg: #78350f;    /* 8.2:1 */
+    --err-bg: #fee2e2; --err-fg: #7f1d1d;      /* 8.2:1 */
+    --btn-bg: #1e3a8a; --btn-fg: #ffffff;      /* 10.4:1 */
+    --input-bg: #ffffff;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --surface: #171b22; --border: #3a4250;
+    --text: #e8eaed;   /* 15.7:1 on --bg */
+    --muted: #b9c0cb;  /* 10.3:1 on --bg, 9.4:1 on --surface */
+    --link: #93c5fd;   /* 10.5:1 on --bg */
+    --focus: #93c5fd;
+    --ok-bg: #14532d; --ok-fg: #dcfce7;
+    --warn-bg: #78350f; --warn-fg: #fef3c7;
+    --err-bg: #7f1d1d; --err-fg: #fee2e2;
+    --btn-bg: #93c5fd; --btn-fg: #0f1115;
+    --input-bg: #0f1115;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  h1 { font-size: 1.2rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 2px 0 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: 0; }
+  .label { font-weight: 600; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .badge { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .b-err { background: var(--err-bg); color: var(--err-fg); }
+  button { font: inherit; border-radius: 8px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button.primary { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  input, select { font: inherit; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; min-width: 180px; }
+  details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .field { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .field:last-child { border-bottom: 0; }
+  .src { font-size: 0.8rem; color: var(--muted); }
+  .reason { font-size: 0.85rem; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .notice { background: var(--surface); border-left: 4px solid var(--link); padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 0.85rem; }
+  footer a { color: var(--link); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>One-Click Compliance Checklist · prototype</h1>
+    <p class="sub">B1a · core flow for the 3-account pilot. Demo data only.</p>
+  </div>
+  <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <p><strong>Illustrative only.</strong> Sample records, required fields, and timings are placeholders, not real compliance rules or pilot data.
+  Demo timings run at demo speed. The pilot target is ≤10.2 min per check, against a 14.6-min baseline.
+  Scope: <a href="roadmap-prd-prototype.md#prd-snippets">PRD snippets</a>.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Illustrative required fields. These are NOT real compliance rules.
+  // Per-account rules are an open item for the CS lead.
+  var FIELDS = [
+    { key: "driver",  label: "Driver",  required: true },
+    { key: "vehicle", label: "Vehicle", required: true },
+    { key: "route",   label: "Route",   required: true },
+    { key: "shift",   label: "Shift start (HH:MM)", required: true, pattern: /^([01]\d|2[0-3]):[0-5]\d$/ },
+    { key: "preTrip", label: "Pre-trip inspection done (illustrative required field)", required: true, options: ["Yes", "No"] }
+  ];
+
+  // Sample dispatch records. Values pre-fill the checklist; nothing is inferred.
+  var SAMPLE = [
+    { id: "C-101", record: { driver: "Driver A-17", vehicle: "TRK-04", route: "R-220", shift: "06:00", preTrip: "" } },
+    { id: "C-102", record: { driver: "Driver B-02", vehicle: "TRK-09", route: "R-310", shift: "07:30", preTrip: "Yes" } },
+    { id: "C-103", record: { driver: "Driver C-08", vehicle: "TRK-12", route: "R-405", shift: "25:00", preTrip: "Yes" } }
+  ];
+
+  // Prototype state (useState-style: held in memory only).
+  var state = {
+    view: "list",            // "list" | "check" | "done"
+    checks: SAMPLE.map(function (c) { return { id: c.id, record: c.record, status: "ready" }; }),
+    cur: null,               // { id, original, values, edited, startedAt, showSummary }
+    log: [],                 // confirmed checks this session: { id, seconds, record }
+    notice: ""
+  };
+  var timerId = null;
+
+  function exceptionsOf(values) {
+    var out = [];
+    FIELDS.forEach(function (f) {
+      if (!f.required) return;
+      var v = values[f.key];
+      if (!v) out.push({ f: f, reason: "Missing" });
+      else if (f.pattern && !f.pattern.test(v)) out.push({ f: f, reason: "Invalid" });
+      else if (f.options && f.options.indexOf(v) === -1) out.push({ f: f, reason: "Invalid" });
+    });
+    return out;
+  }
+
+  function h(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "on") Object.keys(attrs.on).forEach(function (ev) { n.addEventListener(ev, attrs.on[ev]); });
+      else if (k === "cls") n.className = attrs[k];
+      else if (k === "disabled") n.disabled = !!attrs[k];
+      else if (k === "checked") n.checked = !!attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function fmt(sec) {
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  function sourceLabel(cur, key) {
+    if (cur.edited[key]) return "Edited by coordinator";
+    return cur.original[key] ? "From dispatch record" : "Not in dispatch record";
+  }
+
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  function setNotice(msg) { state.notice = msg; }
+
+  function render() {
+    var app = document.getElementById("app");
+    app.innerHTML = "";
+    if (state.notice) { app.appendChild(h("div", { cls: "notice", role: "status", text: state.notice })); state.notice = ""; }
+    if (state.view === "list") renderList(app);
+    else if (state.view === "check") renderCheck(app);
+    else renderDone(app);
+  }
+
+  // SCREEN 1 · Entry point: today's checks
+  function renderList(app) {
+    var panel = h("div", { cls: "panel" });
+    panel.appendChild(h("h2", { text: "Today's checks" }));
+    var ready = state.checks.filter(function (c) { return c.status !== "confirmed"; }).length;
+    panel.appendChild(h("p", { cls: "muted", text: ready + " to complete · " + state.log.length + " confirmed this session" }));
+    state.checks.forEach(function (c) {
+      var ex = exceptionsOf(c.record).length;
+      var badge = c.status === "confirmed"
+        ? h("span", { cls: "badge b-ok", text: "Confirmed" })
+        : ex
+          ? h("span", { cls: "badge b-warn", text: ex + " to resolve" })
+          : h("span", { cls: "badge b-ok", text: "Ready" });
+      var btn = h("button", {
+        cls: "primary", type: "button",
+        text: c.status === "confirmed" ? "Done" : "Start check",
+        disabled: c.status === "confirmed",
+        on: { click: function () { startCheck(c.id); } }
+      });
+      panel.appendChild(h("div", { cls: "row" }, [
+        h("div", null, [h("div", { cls: "label", text: c.id + " · " + c.record.driver }), h("div", { cls: "muted", text: c.record.vehicle + " · " + c.record.route })]),
+        h("div", { cls: "actions", style: "margin-top:0" }, [badge, btn])
+      ]));
+    });
+    app.appendChild(panel);
+  }
+
+  function startCheck(id) {
+    var c = state.checks.filter(function (x) { return x.id === id; })[0];
+    state.cur = { id: id, original: c.record, values: Object.assign({}, c.record), edited: {}, startedAt: Date.now(), showSummary: false };
+    state.view = "check";
+    render();
+    stopTimer();
+    timerId = setInterval(function () {
+      var t = document.getElementById("timer");
+      if (t && state.cur) t.textContent = fmt((Date.now() - state.cur.startedAt) / 1000);
+      else stopTimer();
+    }, 1000);
+  }
+
+  // SCREEN 2 · Feature core: the checklist
+  function renderCheck(app) {
+    var cur = state.cur;
+    var ex = exceptionsOf(cur.values);
+    var panel = h("div", { cls: "panel" });
+
+    panel.appendChild(h("div", { cls: "row" }, [
+      h("div", null, [h("h2", { text: "Check " + cur.id }), h("div", { cls: "muted" }, [document.createTextNode("Elapsed "), h("span", { id: "timer", cls: "timer", text: fmt((Date.now() - cur.startedAt) / 1000) })])]),
+      h("button", { type: "button", text: "Back to list (discards this check)", on: { click: function () { leaveCheck(); } } })
+    ]));
+
+    // Exceptions first
+    panel.appendChild(h("h2", { text: ex.length ? ex.length + " exception" + (ex.length > 1 ? "s" : "") + " to resolve" : "No exceptions" }));
+    if (!ex.length) panel.appendChild(h("p", { cls: "muted", text: "All required fields are present and valid." }));
+    ex.forEach(function (e) {
+      var input = inputFor(e.f, cur);
+      panel.appendChild(h("div", { cls: "field" }, [
+        h("div", null, [h("span", { cls: "label", text: e.f.label }), h("span", { cls: "reason b-err", text: e.reason })]),
+        input
+      ]));
+    });
+
+    // Clean items: collapsed summary, never hidden
+    var clean = FIELDS.filter(function (f) { return ex.every(function (e) { return e.f.key !== f.key; }); });
+    var det = h("details", { style: "margin-top:12px" });
+    det.appendChild(h("summary", { text: "Clean fields (" + clean.length + ") · expand to review or edit" }));
+    clean.forEach(function (f) {
+      det.appendChild(h("div", { cls: "field" }, [
+        h("div", null, [h("div", { cls: "label", text: f.label }), h("div", { cls: "src", text: sourceLabel(cur, f.key) })]),
+        inputFor(f, cur)
+      ]));
+    });
+    panel.appendChild(det);
+
+    // Explicit confirm: disabled while any exception remains
+    var reviewBtn = h("button", {
+      cls: "primary", type: "button", text: "Review and confirm", disabled: ex.length > 0,
+      on: { click: function () { cur.showSummary = true; render(); } }
+    });
+    panel.appendChild(h("div", { cls: "actions" }, [reviewBtn]));
+    app.appendChild(panel);
+
+    // Confirm summary: what is being confirmed, before anything saves
+    if (cur.showSummary && !ex.length) {
+      var sum = h("div", { cls: "panel" });
+      sum.appendChild(h("h2", { text: "Confirm summary (nothing saved yet)" }));
+      var tbl = h("table", null, [h("tr", null, [h("th", { text: "Field" }), h("th", { text: "Value" }), h("th", { text: "Source" })])]);
+      FIELDS.forEach(function (f) {
+        tbl.appendChild(h("tr", null, [h("td", { text: f.label }), h("td", { text: cur.values[f.key] }), h("td", { cls: "src", text: sourceLabel(cur, f.key) })]));
+      });
+      sum.appendChild(tbl);
+      sum.appendChild(h("div", { cls: "actions" }, [
+        h("button", { type: "button", text: "Back", on: { click: function () { cur.showSummary = false; render(); } } }),
+        h("button", { cls: "primary", type: "button", text: "Confirm and save", on: { click: confirmCheck } })
+      ]));
+      app.appendChild(sum);
+    }
+  }
+
+  function inputFor(f, cur) {
+    var v = cur.values[f.key] || "";
+    var onchange = function (e) {
+      cur.values[f.key] = e.target.value;
+      if (e.target.value !== cur.original[f.key]) cur.edited[f.key] = true;
+      cur.showSummary = false;
+      render();
+    };
+    if (f.options) {
+      var sel = h("select", { "aria-label": f.label, on: { change: onchange } }, [h("option", { value: "", text: "Select…" })]);
+      f.options.forEach(function (o) { sel.appendChild(h("option", { value: o, text: o })); });
+      sel.value = v;
+      return sel;
+    }
+    return h("input", { "aria-label": f.label, type: "text", value: v, on: { change: onchange } });
+  }
+
+  function leaveCheck() {
+    stopTimer();
+    state.cur = null;
+    state.view = "list";
+    setNotice("Check left unconfirmed. No record was saved and the start time was discarded.");
+    render();
+  }
+
+  // Save: same record shape for every check, illustrative of today's format
+  function confirmCheck() {
+    var cur = state.cur;
+    var seconds = (Date.now() - cur.startedAt) / 1000;
+    stopTimer();
+    var record = { check_id: cur.id, driver: cur.values.driver, vehicle: cur.values.vehicle, route: cur.values.route, shift: cur.values.shift, pre_trip: cur.values.preTrip, started_at: new Date(cur.startedAt).toISOString(), ended_at: new Date().toISOString() };
+    state.checks.forEach(function (c) { if (c.id === cur.id) c.status = "confirmed"; });
+    state.log.push({ id: cur.id, seconds: seconds, record: record });
+    state.lastId = cur.id;
+    state.cur = null;
+    state.view = "done";
+    render();
+  }
+
+  // SCREEN 3 · Success / confirmation
+  function renderDone(app) {
+    var last = state.log[state.log.length - 1];
+    var panel = h("div", { cls: "panel" });
+    panel.appendChild(h("h2", { text: "Confirmed " + last.id }));
+    panel.appendChild(h("p", { text: "Elapsed for this check: " + fmt(last.seconds) + " (demo speed)." }));
+    panel.appendChild(h("h2", { text: "Saved record (illustrative shape)" }));
+    panel.appendChild(h("pre", { cls: "muted", style: "white-space:pre-wrap", text: JSON.stringify(last.record, null, 2) }));
+    panel.appendChild(h("div", { cls: "actions" }, [
+      h("button", { type: "button", text: "Undo (this session only)", on: { click: undoLast } }),
+      h("button", { cls: "primary", type: "button", text: "Next check", on: { click: function () { state.view = "list"; render(); } } })
+    ]));
+    app.appendChild(panel);
+
+    // Simulated pilot log: session-level average vs target
+    var avg = state.log.reduce(function (s, x) { return s + x.seconds; }, 0) / state.log.length;
+    var logPanel = h("div", { cls: "panel" });
+    logPanel.appendChild(h("h2", { text: "Pilot log (this session, simulated)" }));
+    var tbl = h("table", null, [h("tr", null, [h("th", { text: "Check" }), h("th", { text: "Elapsed" })])]);
+    state.log.forEach(function (x) { tbl.appendChild(h("tr", null, [h("td", { text: x.id }), h("td", { text: fmt(x.seconds) })])); });
+    logPanel.appendChild(tbl);
+    logPanel.appendChild(h("p", { cls: "muted", text: "Average: " + fmt(avg) + " across " + state.log.length + " check(s). Pilot target: ≤10.2 min; baseline: 14.6 min." }));
+    app.appendChild(logPanel);
+  }
+
+  function undoLast() {
+    var last = state.log.pop();
+    state.checks.forEach(function (c) { if (c.id === last.id) c.status = "ready"; });
+    state.view = "list";
+    setNotice("Confirmation undone for " + last.id + ". The check is back in today's list.");
+    render();
+  }
+
+  // Theme toggle: light by default, follows OS preference on first load
+  var root = document.documentElement, toggle = document.getElementById("theme");
+  function applyTheme(mode) {
+    root.setAttribute("data-theme", mode);
+    toggle.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+    toggle.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+  }
+  applyTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  toggle.addEventListener("click", function () { applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
+
+  render();
+})();
+</script>
+</body>
+</html>
