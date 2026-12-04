@@ -1,14 +1,6 @@
-# PRD & Prototype Sprint
+# PRD & Prototype: Index
 
-> **Module 4 · Lab 2.** Repo file `04-roadmap/prd-and-prototype.md` — part of your submission.
-> Do the lab in the **Module 4 · Exercise 2 Guide** (linked from the Module 4 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It deepens the top feature from your `roadmap-prd-prototype.md` and feeds the **Roadmap, PRD & Prototype** slide of your Module 6 deck.
+This index covers B1a, the One-Click Compliance Checklist v1, the first shippable version of the Velocity Now feature for the 3-account, 4-week pilot. The feature targets the compliance-logging step, where coordinators average 14.6 minutes against a 3.0-minute benchmark, and aims to cut average compliance-check time to 10.2 minutes or less, judged at the week-6 go/no-go. Its guardrail is the compliance error rate, which must not rise above the pre-pilot baseline. The PRD scopes the pilot to pre-filled records, exception-only review, an explicit confirm, and separate timing data, and it lists open items that need owners before the pilot starts.
 
-## Responses
-
-- **The "Now" feature I'm scoping (name + one-line core description):** _(not filled in)_
-- **My finalized Must-Haves (after overriding the AI):** _(not filled in)_
-- **What I demoted from Must → Should/Won't, and why:** _(not filled in)_
-- **One thing my PRD makes explicit that a vague brief would have missed:** _(not filled in)_
-- **Where the prototype revealed a gap in my PRD logic (what I updated):** _(not filled in)_
-- **My shareable prototype URL:** _(not filled in)_
+- [PRD snippets](roadmap-prd-prototype.md#prd-snippets): the full simplified PRD for B1a, in `04-roadmap/roadmap-prd-prototype.md`.
+- [Prototype](prototype.html): the single-file core flow for the feature, in `04-roadmap/prototype.html`.
