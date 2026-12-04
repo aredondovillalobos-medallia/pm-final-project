@@ -6,15 +6,18 @@
 
 ## Finalized product hypothesis
 
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
+> Based on coordinator workflow data (compliance checks take 14.6 min vs a 3.0-min benchmark, with only 48% of coordinators reaching that step) and M2 evidence that dispatchers run real coordination off-platform (UXR-02), I believe that streamlining the compliance-check step for fleet coordinators will result in less time lost to manual workarounds, as measured by a 30% reduction in average compliance-check time. I will protect Manager Compliance CSAT (3.9) and will make a go/no-go decision after 6 weeks.
 
 ## Success metrics
 
-| Metric | Type | Target | Why it matters |
-|---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+| Metric | Role | Baseline | Target | Source / basis |
+|---|---|---|---|---|
+| Avg compliance-check time per coordinator | Primary success (initiative signal) | 14.6 min | ≤ 10.2 min (−30%) | Snapshot 2; target is a proposed bet |
+| Shift Handoff completion | Supporting | 31% | ≥ 38% | Snapshot 2; derived: compliance-to-handoff conversion 65% → 80% at current 48% reach |
+| Daily time lost to manual workarounds | Outcome | 31 min/day | ≤ 27 min/day | Snapshot 3; derived: 31 − 4.4 min saved on compliance step (assumes 1:1) |
+| Coordinator Core Dispatch CSAT | Guardrail | 4.1 | ≥ 4.1 | Snapshot 3 |
+| Manager Compliance CSAT | Guardrail | 3.9 | ≥ 3.9 | Snapshot 3 |
+| Compliance error rate | Guardrail | Not in sample data; measure 2 weeks pre-pilot | No increase vs. baseline | Decision, not data |
 
 ## Evidence reconciliation
 
