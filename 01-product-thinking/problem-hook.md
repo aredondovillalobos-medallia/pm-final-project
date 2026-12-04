@@ -51,4 +51,4 @@ For **regional fleet coordinators, and the enterprise buyers who depend on their
 
 ## Link to full artifact
 
-_[link to your Problem Hook Builder export]_
+[Problem Hook Builder export](https://github.com/aredondovillalobos-medallia/pm-final-project/blob/main/01-product-thinking/problem-hook.md)
