@@ -1,16 +1,18 @@
 # Competitive Analysis & Journey Map
 
-> **Module 2 · Lab 2 — ★ Deliverable 2.** Repo file `02-discovery/competitive-and-journey.md` — part of your submission.
-> Do the lab in the **Module 2 · Exercise 2 Guide** (linked from the Module 2 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It becomes the **Competitive Analysis & Journey Map** slide of your Module 6 final deck. Builds on your `ai-synthesis.md` and your Module 1 `problem-hook.md`.
+> **Module 2 · Lab 2 · ★ Deliverable 2.** Builds on `ai-synthesis.md` and `problem-hook.md`.
 
 ## Responses
 
-- **Role, who are you solving for?:** _(not filled in)_
-- **Goal, what is this user ultimately trying to achieve?:** _(not filled in)_
-- **Friction, the main barrier (moment of misery) stopping them:** _(not filled in)_
-- **External tools the user is forced to use:** _(not filled in)_
-- **The process, the 3–5 manual steps they take:** _(not filled in)_
-- **Core frustration, where the process feels most "broken":** _(not filled in)_
-- **The evidence, a quote or behavior from the research:** _(not filled in)_
-- **Journey map, a shareable link or the map file you committed:** _(not filled in)_
+- **Role, who are you solving for?:** Fleet dispatcher at a mid-size 3PL who coordinates routes and driver status in real time.
+- **Goal, what is this user ultimately trying to achieve?:** Keep every driver on the right route, with a live and trustworthy view of every stop.
+- **Friction, the main barrier (moment of misery) stopping them:** Reassigns a route, but the driver doesn't see it for 8–15 minutes, and the board shows stale status, so the dispatcher can't trust the system.
+- **External tools the user is forced to use:** A WhatsApp group that the dispatcher treats as "the real system" (UXR-02). Drivers also text or call the dispatcher instead of using the app (UXR-01, UXR-03).
+- **The process, the 3–5 manual steps they take:**
+  1. Reassign the route in RouteLogic.
+  2. Post the change in the WhatsApp group, because the driver app takes 8–15 minutes to show it (BUG-2044, UXR-02).
+  3. Check the dashboard for driver status, which lags 20–60 minutes and shows delivered stops as "in progress" (BUG-2072, UXR-09).
+  4. Take driver updates by text or call and track them outside the board (UXR-01, UXR-03).
+- **Core frustration, where the process feels most "broken":** A reassigned route does not reach the driver for 8–15 minutes, so the driver keeps driving the wrong way while the dashboard still shows stale status.
+- **The evidence, a quote or behavior from the research:** "We keep a WhatsApp group as the real system." (UXR-02, fleet dispatcher, mid-size 3PL). BUG-2044 (Critical): reassignments take 8–15 minutes to propagate, with no push notification on route change. UXR-09: "I can't trust the board."
+- **Journey map, a shareable link or the map file you committed:** _No journey map file is committed yet. The link previously drafted (`02-discovery/journey-map.html`) does not exist in the repo._
