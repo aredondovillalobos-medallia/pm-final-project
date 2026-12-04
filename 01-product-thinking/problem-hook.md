@@ -1,48 +1,49 @@
-# Problem Hook & Value Proposition: [StreamLine / RouteLogic / your initiative]
+# Problem Hook & Value Proposition: RouteLogic Velocity
 
 > **Module 1 · ★ Deliverable 1.** Repo file `01-product-thinking/problem-hook.md` — part of your submission.
-> Do the lab in the **Module 1 · Exercise 2 Guide** (linked from the Module 1 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
 > It becomes the **Problem, Value & Hypothesis** slide of your Module 6 final deck. (Your Module 1 · Exercise 1 discovery map lands in `strategic-map.md`.)
 
 ## 1. Chosen scenario
 
-**Path:** _StreamLine Spotlight (B2C) · RouteLogic Velocity (B2B) · my own initiative_
+**Path:** RouteLogic Velocity (B2B)
 
-_One line on why you picked it._
+RouteLogic's largest enterprise customer is the highest-stakes account in the portfolio, and frontline coordinator usage is the leading indicator of whether that account stays.
 
 ## 2. The strategic crisis
 
-_The big-picture business risk. If the company does nothing for 12 months, what happens to its market position?_
-
-> If we do nothing for 12 months, the company will…
+If we do nothing for 12 months, RouteLogic could lose its largest enterprise customer to a simpler competitor while frontline usage continues to decline. Offering multiple capabilities in one product, once a competitive advantage, is becoming a liability: customers may come to see RouteLogic as a tool that adds work and slows daily operations.
 
 ## 3. The moment of misery
 
-_The specific point where the product fails the user, forcing a manual workaround (Google, spreadsheets, group texts, a competitor)._
-
-> The user is currently forced to…
+When a disruption hits, the user is forced to manage it outside RouteLogic: in spreadsheets, phone calls, or messaging tools. Completing the core task in RouteLogic requires passing through several steps designed for compliance and finance, so the fastest path to resolving the disruption runs around the product.
 
 ## 4. Problem hook
 
-_One urgent sentence fusing the business risk and the user pain, your pitch for why this is the most important thing to work on right now._
-
-> We must solve [business risk] by addressing [user pain]…
+When a disruption hits (a delay, cancellation, or capacity change), fleet coordinators need to reassign work within minutes. RouteLogic's path for that action runs through steps built for compliance and finance, so coordinators move the work to spreadsheets, calls, and chat. Our largest enterprise account is now trialing a leaner competitor, and each month of off-system work makes that switch easier to justify.
 
 ## 5. Value proposition
 
-_Who it's for, the new value, and why it's urgent to launch now._
+For **regional fleet coordinators, and the enterprise buyers who depend on their speed**, we will **make the core disruption-response workflow fast and distraction-free, with advanced enterprise capabilities available but out of the everyday path**, because **approvals, audit trails, and finance capture run in the background, so coordinators can act without leaving the flow and buyers keep the compliance record**.
 
-> For **[who]**, we will **[value]** because **[urgent why]**.
+**Definition of "fast" (proposed; targets to be set after baseline):**
+
+| Metric | Definition | Role |
+|---|---|---|
+| Time to reassign | Median seconds from disruption alert to confirmed reassignment | Primary |
+| Steps per reassignment | Clicks or screens from alert to confirmation | Input |
+| Off-system rate | % of disruption actions completed outside RouteLogic (sampled) | Output |
+| Compliance completeness | % of reassignments with required approval and finance fields captured | Guardrail |
 
 ## 6. Cold-read self-review
 
-_Read your hook back as a skeptical stakeholder. If you don't feel the urgency, that's your data._
-
 | Question | Your answer |
 |---|---|
-| Is the business risk high-stakes enough to justify a new initiative? | _____ |
-| Is the moment of misery systemic, or just an edge case? | _____ |
-| Does the value proposition actually remove the obstacle? | _____ |
+| Is the business risk high-stakes enough to justify a new initiative? | Yes, in principle: the largest account is already trialing a rival. Revenue at risk still needs to be quantified. |
+| Is the moment of misery systemic, or just an edge case? | Unvalidated. Declining frontline usage suggests it is systemic, but the evidence is not yet quantified or segmented by region. |
+| Does the value proposition actually remove the obstacle? | Partially. The workaround (background compliance capture) is a hypothesis that has not been tested with coordinators or enterprise buyers. |
+
+**Strongest part:** the specific threat (the largest account is already trialing a rival).
+**Weakest parts:** the workaround is still a hypothesis, and "fast" is not defined or measurable until the metrics in Section 5 have baselines.
 
 ## 7. Finalized hypothesis _(complete in Module 3)_
 
