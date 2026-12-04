@@ -71,12 +71,110 @@ Pilot prerequisite (not scored): 2-week pre-pilot baseline of compliance time an
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Title:** B1a · One-Click Compliance Checklist, v1 (pilot) · **Author:** Me, Senior Product Manager · **Status:** Draft · **Target:** High-Fidelity Prototype
 
-_____
+### 1. The big picture
+
+**Vision:** A coordinator completes a compliance check by confirming a pre-filled record and reviewing only the exceptions.
+
+**Press release (draft).** Fleet coordinators spend 14.6 minutes on each compliance check, against a 3.0-minute benchmark, and only 48% of coordinators reach that step at all. The rest work around it in spreadsheets, texts, and the WhatsApp group that dispatch already uses as its real system. The One-Click Compliance Checklist moves the data a coordinator already has in the dispatch record into the checklist, so the coordinator no longer re-keys it. Clean records show as a summary; only missing, invalid, or rule-failing fields need attention.
+
+The pilot runs at three accounts for four weeks, then a two-week readout. Every coordinator confirms the same compliance record as today, so managers and auditors see no change in what is stored. Only the time to produce it changes.
+
+**Success metrics**
+- **Primary:** average compliance-check time per coordinator, 14.6 min → ≤10.2 min (−30%), measured from logged start and end times, judged at the week-6 go/no-go.
+- **Guardrail:** compliance error rate must not rise above the 2-week pre-pilot baseline.
+
+### 2. The details
+
+**User stories**
+
+1. **As a** fleet coordinator, **I want** the checklist pre-filled from the dispatch record, **so that** I stop re-keying driver, vehicle, route, and shift data.
+   - Given a dispatch record with mapped fields, when I open the check, then each mapped field is filled and carries a source label.
+   - Given a mapped field is empty in the dispatch record, when I open the check, then it appears as an exception and is not guessed.
+
+2. **As a** fleet coordinator, **I want** only exceptions to need my attention, **so that** clean checks do not need line-by-line review.
+   - Given a check with no exceptions, when I open it, then all fields appear in a collapsed clean summary I can expand.
+   - Given a check with exceptions, when I open it, then exceptions appear first with the reason (missing, invalid, or failed a mandatory-field rule).
+
+3. **As a** fleet coordinator, **I want** to confirm a check with one explicit action after seeing a summary, **so that** I complete a pass quickly and know exactly what I am confirming.
+   - Given all exceptions are resolved, when I press Confirm, then a summary of every field and its value appears before anything is saved.
+   - Given I accept the summary, when I press Confirm, then the record saves in today's compliance format and my end time is logged.
+   - Given I confirmed by mistake, when I press Undo in the same session, then the confirmation is reversed.
+
+**Screens to build (exactly 3)**
+
+1. **Entry point: today's checks.** List of the coordinator's checks for the day, with a count of checks ready and a count with exceptions. Elements: check list, status badge (Ready / Needs attention), "Start check" button per row.
+2. **Feature core: the checklist.** Elements: exceptions panel at top (each exception with its reason and an input), collapsed clean-summary row with a count and expand control, source label on each pre-filled value, "Review and confirm" button (disabled while any exception remains), confirm summary panel (every field and value, Confirm and Back actions).
+3. **Success / confirmation.** Elements: confirmation message, elapsed time for the check, Undo button (same session only), "Next check" button, link back to the entry point.
+
+**Functional requirements (from Must Have)**
+
+1. **FR1 · Pre-fill.** 100% of dispatch-record fields that are mapped to the checklist are pre-filled, and each carries a source label. No mapped field is filled by inference.
+2. **FR2 · Exception definition.** A field is an exception if it is missing, invalid, or fails a mandatory-field rule. Exceptions are listed first. Clean items remain visible in the collapsed summary; none are hidden.
+3. **FR3 · Mandatory-field block.** Submit is blocked while any field marked required in the account's current compliance checklist is empty or invalid. Required fields are read from the account's checklist configuration, not hard-coded.
+4. **FR4 · Explicit confirm.** Confirm is a separate action that follows a summary of all fields. Nothing auto-submits. Confirm is disabled while any exception remains.
+5. **FR5 · Record parity.** The saved record has the same fields, types, and format as today's checklist record. Zero new stored fields and zero changed fields. Managers and audits see no change.
+6. **FR6 · Time logging.** Each check logs a start time when opened and an end time when confirmed, per coordinator and per check, so compliance time can be measured against the baseline.
+7. **FR7 · Compliance rules unchanged.** The set of required checks and the content of each rule are not modified by this feature.
+
+**Smart behaviors (If / Then)**
+
+| Situation | Outcome |
+|---|---|
+| All mapped fields are valid and present | Fields collapse into the clean summary; "Review and confirm" is enabled after exceptions are cleared (none here). |
+| A required field is empty in the dispatch record | It appears as an exception at the top; "Review and confirm" is disabled; focus moves to the first exception. |
+| A pre-filled value fails validation | It appears as an exception with the failure reason. The value is not auto-corrected. |
+| The coordinator edits a pre-filled value | Its source label changes to "Edited by coordinator." The edit is included in the confirm summary. |
+| The coordinator presses Review and confirm | The summary of all fields appears. Nothing is saved yet. |
+| The coordinator presses Confirm | The record saves in today's format, the end time is logged, and the confirmation screen shows the elapsed time. |
+| The coordinator leaves before confirming | The check stays unconfirmed. No record is saved, and the start time is discarded. |
+| The coordinator presses Undo in the same session | The confirmation is reversed and the check returns to the checklist. |
+
+**Technical constraints (what not to build)**
+- No external APIs. Pre-fill reads only the dispatch record already in the app.
+- No login or authentication screens. The prototype runs as a single page.
+- State held with `useState` only. No persistence, no local storage, no server calls.
+- No AI or model inference for any field value.
+- No change to the compliance record schema or to required-check rules.
+
+### 3. The logistics
+
+**Features out (from Won't Have)**
+- AI auto-fill of uncertain fields (parked; needs model calls and carries hallucination risk on compliance data).
+- PDF audit export (B9, Later).
+- Mobile layout (B4, Cut).
+- Step progress indicator (B5, separate Now quick win, not part of this PRD).
+- Driver alert notifications (B6, Later).
+- Report auto-fill (B2, Later).
+- Per-account admin configuration of checklists (B1, Next).
+- Auto-submit without coordinator confirmation.
+- In-app training (B10, Cut).
+- Changing which checks are required or the content of compliance rules.
+
+**Edge cases**
+- **Unhappy path: dispatch record missing a mapped field.** The field shows as an exception. It is never defaulted to a guessed value.
+- **Unhappy path: invalid pre-filled value.** Exception with reason. No silent correction.
+- **Unhappy path: coordinator leaves mid-check.** Unconfirmed; no partial record saved; start time discarded.
+- **Unhappy path: confirmation undone after the session ends.** Not supported. Undo works only within the same session, so the record is not reversed after that.
+- **Safety and hallucination guard.** Pre-fill copies values from the dispatch record only. If a value is absent, the field stays empty and blocks submit. No value is generated or inferred.
+- **Rubber-stamp risk.** Confirm is per check in v1. Batch confirm (Could Have) is deferred because it raises the risk of approving checks without reading them.
+
+**Decision log**
+1. **Pre-fill only from the record, never inferred.** This keeps AI and inference out of v1. It protects the error-rate guardrail, because a wrong inferred value in a compliance record is a worse outcome than a few extra seconds of typing.
+2. **Confirm per check, not batch, in v1.** This keeps each compliance decision tied to a visible summary. Batch confirm waits until the pilot shows the per-check flow saves time without a rise in errors.
+
+**Evals (3 targets)**
+1. **Time-on-task (primary):** average compliance-check time per coordinator ≤10.2 min, from logged start and end times, against the 14.6-min baseline.
+2. **Safety trigger:** 0 saved records with a mandatory-field violation or an inferred value. Any occurrence stops the pilot.
+3. **Record parity and error rate:** 100% of saved records match today's schema in a field-by-field check, and compliance error rate is not above the pre-pilot baseline.
+
+**Open items**
+- **Assumption to validate:** the time sink is re-keying and line-by-line review. The 14.6-min total has no step breakdown in our files. The 2-week pre-pilot baseline should capture time per field or per step to confirm or replace this assumption.
+- **Per-account mandatory-field rules:** owned by the CS lead. Required fields in the prototype are illustrative only.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+**Prototype:** [`04-roadmap/prototype.html`](04-roadmap/prototype.html). It demonstrates the core flow: pre-filled checklist, exceptions-only review, explicit confirm with a summary, and logged time per check.
