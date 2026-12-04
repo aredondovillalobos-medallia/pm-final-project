@@ -19,16 +19,16 @@ Bucket: **Core** = improves the existing product · **Adjacent** = extends it to
 | ID | Feature | Value (1–5) | Effort (1–5) | Quadrant | Bucket | Lane | Rationale |
 |---|---|---|---|---|---|---|---|
 | B1a | One-Click Compliance Checklist, v1 (pilot) | 5 | 3 | Major Project | Core | Now | Attacks the 14.6-min compliance step (39% of the 29.8-min workflow gap); v1 scoped to what the 3 pilot accounts need to test the −30% target. |
-| B5 | Step Progress Indicator | 4 | 1 | Quick Win | Core | Now | Origin: M3 Funnel. Funnel drops (94 → 71 → 48 → 31 → 18%) support targeting handoff completion (31% → ≥38%); the causal link is unproven, so the pilot must test it. |
+| B5 | Step Progress Indicator | 4 | 1 | Quick Win | Core | Now | Does not move compliance-check time directly; it moves the supporting metric (handoff completion 31% → ≥38%). The causal link is unproven, so the pilot must test it. |
 | B1 | One-Click Compliance Checklist, full rollout | 5 | 4 | Major Project | Core | Next | Scales v1 to all accounts only after the pilot shows ≤10.2 min with guardrails held. |
-| B3 | Shift Handoff Wizard | 4 | 3 | Major Project | Core | Next | Handoff completion (31% → ≥38%) is the supporting metric; reuses compliance data, so it follows B1. |
+| B3 | Shift Handoff Wizard | 4 | 3 | Major Project | Core | Next | Supports the primary metric indirectly: it reuses the B1 compliance checklist data, so it only works once B1 cuts compliance time; its own metric is handoff completion (31% → ≥38%). |
 | B2 | Smart Daily Report Auto-Fill | 4 | 4 | Major Project | Core | Later | The daily report is a coordinator step, so it sits in the core workflow; high effort keeps it behind the compliance step this cycle. |
 | B6 | Driver Alert Notifications | 4 | 3 | Major Project | Adjacent | Later | Would end the WhatsApp workaround caused by 8–15 min reassignment lag (BUG-2044), but it does not move the compliance-time metric. |
 | B7 | Contextual AI ETA Display | 2 | 2 | Fill-In | Explore | Later | Unproven feature: adoption is 23% for Coordinators and 11% for Drivers (Snapshot 1); no link to compliance time. |
 | B9 | Compliance Audit Trail Export | 3 | 2 | Fill-In | Adjacent | Later | Regulatory export; does not change the compliance-time metric. |
-| B4 | Mobile-First Coordinator Dashboard | 3 | 5 | Time Sinker | Adjacent | Cut | Mobile reach is unproven for the pilot and does not move compliance time; highest effort on the list. |
+| B4 | Mobile-First Coordinator Dashboard | 3 | 5 | Time Sinker | Adjacent | Cut | Highest effort on the list; no coordinator research in M2/M3 asks for mobile; B1a fixes the compliance step itself. |
 | B8 | Fleet Analytics Manager View | 2 | 4 | Time Sinker | Adjacent | Cut | Exec drill-down sits outside the coordinator anchor and adds no coordinator metric movement this cycle. |
-| B10 | In-App Coordinator Training | 2 | 3 | Time Sinker | Core | Cut | Onboarding does not move compliance time; the CS lead can train the 3 pilot accounts directly. |
+| B10 | In-App Coordinator Training | 2 | 3 | Time Sinker | Core | Cut | Training teaches users to navigate friction instead of removing it; the CS lead covers the 3 pilot accounts directly. |
 
 ### Now
 
@@ -55,9 +55,9 @@ Pilot prerequisite (not scored): 2-week pre-pilot baseline of compliance time an
 
 | ID | Feature | Reason |
 |---|---|---|
-| B4 | Mobile-First Coordinator Dashboard | Time Sinker. Mobile reach is unproven for the pilot and does not move compliance time. |
+| B4 | Mobile-First Coordinator Dashboard | Highest effort on the list; no coordinator research in M2/M3 asks for mobile; B1a fixes the compliance step itself. |
 | B8 | Fleet Analytics Manager View | Time Sinker. The exec drill-down sits outside the coordinator anchor and adds no coordinator metric movement this cycle. Demand exists (managers rate Reporting 4.5; 86% use the Financial Reporting Suite), but that points at reporting (B2), not a new exec dashboard. |
-| B10 | In-App Coordinator Training | Time Sinker. Does not move compliance time; the CS lead covers training for the 3 pilot accounts. |
+| B10 | In-App Coordinator Training | Training teaches users to navigate friction instead of removing it; the CS lead covers the 3 pilot accounts directly. |
 
 ### Now lane mix (70 / 20 / 10)
 
