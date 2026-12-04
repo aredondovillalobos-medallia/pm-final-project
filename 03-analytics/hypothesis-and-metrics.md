@@ -15,3 +15,17 @@
 | _North-star_ | | _____ | _____ |
 | _Leading indicator_ | | _____ | _____ |
 | _Guardrail_ | | _____ | _____ |
+
+## Evidence reconciliation
+
+### Snapshot 1 reflection
+
+Partly. Coordinators concentrate on three core features (Dispatch Board 91%, Optimizer 85%, Compliance 77%) while AI Predictive ETAs sit at 23% and Financial Reporting at 8%, which supports the "layers they don't use" story. But Scheduling (42%) doesn't match my M2 moment of misery, which was dispatch lag, not scheduling. The real signal is Compliance: high use (77%) but high friction (Snapshot 3), so my persona's frustration may sit in a different part of the toolset than I assumed.
+
+### Snapshot 2 reflection
+
+Partly confirms, partly redirects. Confirms: coordinators lose 23 points at route assignment (94% to 71%) and take 8.2 vs 4.0 min (+4.2), and the total time gap across steps (29.8 min, my calculation) matches the 31 min/day lost to workarounds. Redirects: the largest gap is Compliance (14.6 vs 3.0 min, 39% of the gap), followed by Handoff (+6.8) and Report (+6.7). Compliance, handoff and report are 84% of the lost time. My M2 research never named compliance, and the data doesn't measure dispatch lag, so I'm pivoting my focus and flagging compliance for qualitative validation.
+
+### Snapshot 3 reflection
+
+Coordinators x Compliance (2.2, Weak) most directly maps to the friction the data supports. Reporting (1.3) is lower, but reporting is a manager-owned workflow. Core Dispatch is Strong (4.1), so my M2 dispatch frustration is hidden in this average. The urgency is real: Coordinator NPS fell from +18 to -12, daily time lost rose from ~9 to 31 min, and 4 of 5 accounts cite complexity as a churn reason (small sample, directional). This supports my M1 hook about enterprise defection.
