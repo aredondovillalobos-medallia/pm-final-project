@@ -110,6 +110,7 @@
       </div>
       <div class="mix" id="now-mix"></div>
     </div>
+    <p class="hint">Pilot prerequisite (not scored): 2-week pre-pilot baseline of compliance time and error rate for the 3 accounts, CS lead signs off before pilot week 1.</p>
     <p class="hint">Select a card to see what ships, when it is done, and its metric link.</p>
     <div class="cards" id="lane-now"></div>
   </section>
@@ -165,11 +166,12 @@
     { id: "B1a", feature: "One-Click Compliance Checklist, v1 (pilot)", value: 5, effort: 3, quadrant: "Major Project", bucket: "core", lane: "now",
       rationale: "Attacks the 14.6-min compliance step (39% of the 29.8-min workflow gap); v1 scoped to what the 3 pilot accounts need to test the −30% target.",
       ships: "Checklist pre-filled from the dispatch record, with one-click confirm, for the 3 pilot accounts. Out of scope: audit export, mobile layout.",
-      done: "Live at the 3 pilot accounts in week 1 and instrumented so compliance time is comparable to the pre-pilot baseline. Reaching ≤10.2 min is the week-6 go/no-go decision, not the ship criterion." },
+      done: "Live at all 3 pilot accounts and per-coordinator compliance time comparable to the baseline; the ≤10.2 min target and guardrails are judged at the week-6 go/no-go." },
     { id: "B5", feature: "Step Progress Indicator", value: 4, effort: 1, quadrant: "Quick Win", bucket: "core", lane: "now",
       rationale: "Origin: M3 Funnel. Funnel drops (94 → 71 → 48 → 31 → 18%) support targeting handoff completion (31% → ≥38%); the causal link is unproven, so the pilot must test it.",
       ships: "Step indicator in the dispatch workflow at the 3 pilot accounts, with completion tracked per step.",
-      done: "Live at the 3 pilot accounts in week 1, so the readout can read handoff completion against 31% → ≥38%." },
+      done: "Live at the 3 pilot accounts in week 1, so the readout can read handoff completion against 31% → ≥38%.",
+      source: "M3 Funnel." },
     { id: "B1", feature: "One-Click Compliance Checklist, full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: "core", lane: "next",
       rationale: "Scales v1 to all accounts only after the pilot shows ≤10.2 min with guardrails held.",
       scope: "Extend v1 to all accounts with admin configuration and error-rate monitoring, gated on pilot results." },
@@ -179,13 +181,13 @@
     { id: "B2", feature: "Smart Daily Report Auto-Fill", value: 4, effort: 4, quadrant: "Major Project", bucket: "core", lane: "later",
       rationale: "The daily report is a coordinator step, so it sits in the core workflow; high effort keeps it behind the compliance step this cycle.",
       outcome: "The coordinator daily report is pre-filled and reviewed in one step.",
-      source: "Backlog item; origin not in the Lab 1 table, to confirm." },
+      source: "M3 Data." },
     { id: "B6", feature: "Driver Alert Notifications", value: 4, effort: 3, quadrant: "Major Project", bucket: "adjacent", lane: "later",
       rationale: "Would end the WhatsApp workaround caused by 8–15 min reassignment lag (BUG-2044), but it does not move the compliance-time metric.",
       outcome: "Route reassignments reach drivers in seconds, not 8–15 minutes, so dispatchers stop relaying changes through WhatsApp.",
       source: "BUG-2044 (Critical); UXR-02; UXR-09 (\"I can't trust the board\")." },
     { id: "B7", feature: "Contextual AI ETA Display", value: 2, effort: 2, quadrant: "Fill-In", bucket: "explore", lane: "later",
-      rationale: "Unproven feature: 23% coordinator adoption (drivers 11%, Snapshot 1); no link to compliance time.",
+      rationale: "Unproven feature: adoption is 23% for Coordinators and 11% for Drivers (Snapshot 1); no link to compliance time.",
       outcome: "Predictive ETA is visible inline where coordinators already work, if adoption justifies it.",
       source: "M3 Adoption." },
     { id: "B9", feature: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "adjacent", lane: "later",
@@ -245,6 +247,7 @@
       var s = el("p"); s.appendChild(el("span", "label", "What ships: ")); s.appendChild(document.createTextNode(item.ships));
       var d = el("p"); d.appendChild(el("span", "label", "Done when: ")); d.appendChild(document.createTextNode(item.done));
       detail.appendChild(s); detail.appendChild(d);
+      if (item.source) { var rs = el("p"); rs.appendChild(el("span", "label", "Request source: ")); rs.appendChild(document.createTextNode(item.source)); detail.appendChild(rs); }
     } else if (item.lane === "next") {
       var sc = el("p"); sc.appendChild(el("span", "label", "Scope: ")); sc.appendChild(document.createTextNode(item.scope));
       detail.appendChild(sc);
