@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic Velocity · Now / Next / Later Roadmap</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f6f9;
+    --border: #c5ccd6;
+    --text: #1a1a1a;      /* 17.4:1 on --bg */
+    --muted: #3d4450;     /* 9.8:1 on --bg, 9.1:1 on --surface */
+    --link: #1d4ed8;      /* 6.7:1 on --bg */
+    --focus: #1d4ed8;
+    --chip-core-bg: #dbeafe;   --chip-core-fg: #1e3a8a;
+    --chip-adj-bg: #dcfce7;    --chip-adj-fg: #14532d;
+    --chip-exp-bg: #fae8ff;    --chip-exp-fg: #701a75;
+    --chip-quad-bg: #e5e7eb;   --chip-quad-fg: #111827;
+    --lane-now: #0f5132;  --lane-next: #1e3a8a;  --lane-later: #4a3b00; --lane-cut: #3d4450;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171b22;
+    --border: #3a4250;
+    --text: #e8eaed;     /* 15.7:1 on --bg */
+    --muted: #b9c0cb;    /* 10.3:1 on --bg, 9.4:1 on --surface */
+    --link: #93c5fd;     /* 10.5:1 on --bg */
+    --focus: #93c5fd;
+    --chip-core-bg: #1e3a8a;   --chip-core-fg: #dbeafe;
+    --chip-adj-bg: #14532d;    --chip-adj-fg: #dcfce7;
+    --chip-exp-bg: #701a75;    --chip-exp-fg: #fae8ff;
+    --chip-quad-bg: #2a3038;   --chip-quad-fg: #e8eaed;
+    --lane-now: #86efac;  --lane-next: #93c5fd;  --lane-later: #fde68a;  --lane-cut: #b9c0cb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  header {
+    padding: 24px 28px 16px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: 0.92rem; margin: 0; }
+  .meta strong { color: var(--text); }
+  button, .link { font: inherit; }
+  .toggle {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .toggle:focus-visible, .card-head:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  main { padding: 20px 28px 40px; display: grid; gap: 28px; }
+  section.lane { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); }
+  .lane-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .lane-title { font-weight: 700; font-size: 1.15rem; }
+  .lane-desc { color: var(--muted); font-size: 0.92rem; margin: 0; }
+  .mix { font-size: 0.92rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+  .card-head {
+    width: 100%; text-align: left; background: transparent; color: var(--text); border: 0;
+    padding: 12px 14px; cursor: pointer; border-radius: 10px; display: grid; gap: 6px;
+  }
+  .card-title { font-weight: 600; }
+  .id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin-right: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: var(--chip-quad-bg); color: var(--chip-quad-fg); }
+  .chip.core { background: var(--chip-core-bg); color: var(--chip-core-fg); }
+  .chip.adjacent { background: var(--chip-adj-bg); color: var(--chip-adj-fg); }
+  .chip.explore { background: var(--chip-exp-bg); color: var(--chip-exp-fg); }
+  .detail { display: none; padding: 0 14px 14px; font-size: 0.93rem; border-top: 1px solid var(--border); margin-top: 0; }
+  .card.open .detail { display: block; }
+  .detail p { margin: 10px 0 6px; }
+  .detail .label { font-weight: 600; }
+  .detail a { color: var(--link); }
+  .hint { color: var(--muted); font-size: 0.8rem; margin: 0 0 6px; }
+  .cut-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cut-list li { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+  .lane-now .lane-title { color: var(--lane-now); }
+  .lane-next .lane-title { color: var(--lane-next); }
+  .lane-later .lane-title { color: var(--lane-later); }
+  .lane-cut .lane-title { color: var(--lane-cut); }
+  footer { color: var(--muted); font-size: 0.85rem; padding: 0 28px 28px; }
+  footer a { color: var(--link); }
+  @media (prefers-reduced-motion: no-preference) { .card { transition: box-shadow .15s ease; } .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.12); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>RouteLogic Velocity · Now / Next / Later</h1>
+    <p class="meta"><strong>Persona:</strong> fleet coordinator/dispatcher, regional fleet or mid-size 3PL.
+      <strong>Primary metric (M3):</strong> compliance-check time per coordinator, 14.6 → ≤10.2 min (−30%).</p>
+    <p class="meta"><strong>Guardrails:</strong> Manager Compliance CSAT ≥3.9 · Core Dispatch CSAT ≥4.1 · compliance error rate not increasing.
+      <strong>Capacity:</strong> 2 eng + 1 designer + 1 CS lead · 4-week pilot, 3 accounts.</p>
+  </div>
+  <button class="toggle" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+</header>
+
+<main>
+  <section class="lane lane-now" aria-labelledby="now-title">
+    <div class="lane-head">
+      <div>
+        <div class="lane-title" id="now-title">Now</div>
+        <p class="lane-desc">One major project (first shippable version) plus one quick win.</p>
+      </div>
+      <div class="mix" id="now-mix"></div>
+    </div>
+    <p class="hint">Select a card to see what ships, when it is done, and its metric link.</p>
+    <div class="cards" id="lane-now"></div>
+  </section>
+
+  <section class="lane lane-next" aria-labelledby="next-title">
+    <div class="lane-head">
+      <div>
+        <div class="lane-title" id="next-title">Next</div>
+        <p class="lane-desc">Next one to two cycles: major projects scoped to one line each.</p>
+      </div>
+    </div>
+    <div class="cards" id="lane-next"></div>
+  </section>
+
+  <section class="lane lane-later" aria-labelledby="later-title">
+    <div class="lane-head">
+      <div>
+        <div class="lane-title" id="later-title">Later</div>
+        <p class="lane-desc">Explore bets plus the rest of the backlog, including Fill-Ins (distractions this quarter).</p>
+      </div>
+    </div>
+    <p class="hint">Select a card to see the outcome and where the request came from.</p>
+    <div class="cards" id="lane-later"></div>
+  </section>
+
+  <section class="lane lane-cut" aria-labelledby="cut-title">
+    <div class="lane-head">
+      <div>
+        <div class="lane-title" id="cut-title">Cut List</div>
+        <p class="lane-desc">Time Sinkers and items we are saying no to this quarter.</p>
+      </div>
+    </div>
+    <ul class="cut-list" id="lane-cut"></ul>
+  </section>
+</main>
+
+<footer>
+  Generated from the scoring table in
+  <a href="roadmap-prd-prototype.md#scoring">roadmap-prd-prototype.md</a>. Quadrant rule: Value 4–5 = high; Effort 1–2 = low.
+  Buckets: Core 70 · Adjacent 20 · Explore 10. Metric link points to
+  <a href="../03-analytics/hypothesis-and-metrics.md#success-metrics">success metrics</a>.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var METRIC_URL = "../03-analytics/hypothesis-and-metrics.md#success-metrics";
+  var METRIC_LABEL = "Primary metric: compliance-check time per coordinator (M3)";
+
+  // Single source of scoring data. Mirrors the Scoring table in roadmap-prd-prototype.md.
+  var ITEMS = [
+    { id: "B1a", feature: "One-Click Compliance Checklist, v1 (pilot)", value: 5, effort: 3, quadrant: "Major Project", bucket: "core", lane: "now",
+      rationale: "Attacks the 14.6-min compliance step (39% of the 29.8-min workflow gap); v1 scoped to what the 3 pilot accounts need to test the −30% target.",
+      ships: "Checklist pre-filled from the dispatch record, with one-click confirm, for the 3 pilot accounts. Out of scope: audit export, mobile layout.",
+      done: "End of pilot week 4: average compliance time ≤10.2 min per coordinator, error rate not above baseline, both CSAT guardrails held." },
+    { id: "Q1", feature: "Pre-pilot compliance baseline (added by PM, not in backlog)", value: 4, effort: 1, quadrant: "Quick Win", bucket: "core", lane: "now",
+      rationale: "Does not move the metric itself; makes the −30% target and the error-rate guardrail measurable against a pre-pilot baseline.",
+      ships: "Report of per-coordinator compliance time and error rate for the 2 weeks before pilot start, for the 3 accounts.",
+      done: "CS lead signs off the baseline before pilot week 1." },
+    { id: "B1", feature: "One-Click Compliance Checklist, full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: "core", lane: "next",
+      rationale: "Scales v1 to all accounts only after the pilot shows ≤10.2 min with guardrails held.",
+      scope: "Extend v1 to all accounts with admin configuration and error-rate monitoring, gated on pilot results." },
+    { id: "B3", feature: "Shift Handoff Wizard", value: 4, effort: 3, quadrant: "Major Project", bucket: "core", lane: "next",
+      rationale: "Handoff completion (31% → ≥38%) is the supporting metric; reuses compliance data, so it follows B1.",
+      scope: "Guided handoff that reuses compliance checklist data, targeting handoff completion of ≥38%." },
+    { id: "B6", feature: "Driver Alert Notifications", value: 4, effort: 3, quadrant: "Major Project", bucket: "adjacent", lane: "later",
+      rationale: "Would end the WhatsApp workaround caused by 8–15 min reassignment lag (BUG-2044), but it is driver-app work the 2-eng team cannot staff this cycle.",
+      outcome: "Route reassignments reach drivers in seconds, not 8–15 minutes, so dispatchers stop relaying changes through WhatsApp.",
+      source: "BUG-2044 (Critical); UXR-02; UXR-09 (\"I can't trust the board\")." },
+    { id: "B5", feature: "Step Progress Indicator", value: 2, effort: 1, quadrant: "Fill-In", bucket: "core", lane: "later",
+      rationale: "Helps orientation but does not move compliance time; a distraction this quarter.",
+      outcome: "Coordinators can see where they are in the dispatch workflow.",
+      source: "No documented request; PM-originated from the workflow analysis (Snapshot 2)." },
+    { id: "B7", feature: "Contextual AI ETA Display", value: 2, effort: 2, quadrant: "Fill-In", bucket: "core", lane: "later",
+      rationale: "No link to compliance time, and adoption is low (11% in backlog; 23% in Snapshot 1, to reconcile).",
+      outcome: "Predictive ETA is visible inline where coordinators already work.",
+      source: "Backlog item. Adoption figure needs reconciling before any investment." },
+    { id: "B9", feature: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "adjacent", lane: "later",
+      rationale: "Regulatory export with no research signal yet; does not change the compliance-time metric.",
+      outcome: "Audit requests are answered with a one-click PDF.",
+      source: "No documented request; PM-originated, to be confirmed with the CS lead." }
+  ];
+
+  var CUT = [
+    { id: "B2", feature: "Smart Daily Report Auto-Fill", reason: "Time Sinker. Reporting is manager-owned, so it does not move the coordinator metric; AI auto-fill effort is high for a gap the pilot does not target." },
+    { id: "B4", feature: "Mobile-First Coordinator Dashboard", reason: "Time Sinker. Mobile reach is unproven for the pilot and does not move compliance time." },
+    { id: "B8", feature: "Fleet Analytics Manager View", reason: "Time Sinker. Exec persona sits outside the coordinator anchor; no metric movement this cycle." },
+    { id: "B10", feature: "In-App Coordinator Training", reason: "Time Sinker. Does not move compliance time; the CS lead covers training for the 3 pilot accounts." }
+  ];
+
+  var BUCKET_LABEL = { core: "Core 70", adjacent: "Adjacent 20", explore: "Explore 10" };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function chip(text, cls) { return el("span", "chip " + (cls || ""), text); }
+
+  function metricLink(p) {
+    p.appendChild(el("span", "label", "Metric link: "));
+    var a = el("a", null, METRIC_LABEL);
+    a.href = METRIC_URL;
+    p.appendChild(a);
+  }
+
+  function buildCard(item) {
+    var card = el("div", "card");
+    var head = el("button", "card-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", "false");
+
+    var title = el("div", "card-title");
+    title.appendChild(el("span", "id", item.id));
+    title.appendChild(document.createTextNode(item.feature));
+    head.appendChild(title);
+
+    var chips = el("div", "chips");
+    chips.appendChild(chip("Value " + item.value + "/5"));
+    chips.appendChild(chip("Effort " + item.effort + "/5"));
+    chips.appendChild(chip(item.quadrant));
+    chips.appendChild(chip(BUCKET_LABEL[item.bucket], item.bucket));
+    head.appendChild(chips);
+    card.appendChild(head);
+
+    var detail = el("div", "detail");
+    var rat = el("p"); rat.appendChild(el("span", "label", "Rationale: ")); rat.appendChild(document.createTextNode(item.rationale));
+    detail.appendChild(rat);
+
+    if (item.lane === "now") {
+      var s = el("p"); s.appendChild(el("span", "label", "What ships: ")); s.appendChild(document.createTextNode(item.ships));
+      var d = el("p"); d.appendChild(el("span", "label", "Done when: ")); d.appendChild(document.createTextNode(item.done));
+      detail.appendChild(s); detail.appendChild(d);
+    } else if (item.lane === "next") {
+      var sc = el("p"); sc.appendChild(el("span", "label", "Scope: ")); sc.appendChild(document.createTextNode(item.scope));
+      detail.appendChild(sc);
+    } else {
+      var o = el("p"); o.appendChild(el("span", "label", "Outcome: ")); o.appendChild(document.createTextNode(item.outcome));
+      var src = el("p"); src.appendChild(el("span", "label", "Request source: ")); src.appendChild(document.createTextNode(item.source));
+      detail.appendChild(o); detail.appendChild(src);
+    }
+    var ml = el("p"); metricLink(ml); detail.appendChild(ml);
+    card.appendChild(detail);
+
+    head.addEventListener("click", function () {
+      var open = card.classList.toggle("open");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    return card;
+  }
+
+  function mixCounts(items) {
+    var c = { core: 0, adjacent: 0, explore: 0 };
+    items.forEach(function (i) { c[i.bucket]++; });
+    return c;
+  }
+
+  function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
+
+  function render() {
+    var lanes = { now: [], next: [], later: [] };
+    ITEMS.forEach(function (i) { lanes[i.lane].push(i); });
+
+    ["now", "next", "later"].forEach(function (lane) {
+      var host = document.getElementById("lane-" + lane);
+      lanes[lane].forEach(function (item) { host.appendChild(buildCard(item)); });
+    });
+
+    var nc = mixCounts(lanes.now), nt = lanes.now.length;
+    document.getElementById("now-mix").textContent =
+      "Now lane mix (70 / 20 / 10): actual " + pct(nc.core, nt) + " / " + pct(nc.adjacent, nt) + " / " + pct(nc.explore, nt) +
+      ". Target not met; see roadmap-prd-prototype.md.";
+
+    var cut = document.getElementById("lane-cut");
+    CUT.forEach(function (c) {
+      var li = el("li");
+      var t = el("div", "card-title"); t.appendChild(el("span", "id", c.id)); t.appendChild(document.createTextNode(c.feature));
+      li.appendChild(t);
+      li.appendChild(el("p", null, c.reason));
+      cut.appendChild(li);
+    });
+  }
+
+  // Theme toggle: light by default, follows OS preference on first load.
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  function applyTheme(mode) {
+    root.setAttribute("data-theme", mode);
+    var dark = mode === "dark";
+    toggle.textContent = dark ? "Light mode" : "Dark mode";
+    toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(prefersDark ? "dark" : "light");
+  toggle.addEventListener("click", function () {
+    applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
