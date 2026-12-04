@@ -6,15 +6,20 @@
 
 ## Finalized product hypothesis
 
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
+> Based on coordinator workflow data (compliance checks take 14.6 min vs a 3.0-min benchmark, with only 48% of coordinators reaching that step) and M2 evidence that dispatchers run real coordination off-platform (UXR-02), I believe that streamlining the compliance-check step for fleet coordinators will result in less time lost to manual workarounds, as measured by a 30% reduction in average compliance-check time. I will protect Manager Compliance CSAT (3.9) and will make a go/no-go decision after 6 weeks.
 
 ## Success metrics
 
 | Metric | Type | Target | Why it matters |
 |---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+| Compliance-check time per coordinator (fixed cohort) | Primary | 14.6 → ≤10.2 min | Direct measure of the friction being addressed |
+| Manual workaround minutes per day | Co-primary (outcome) | 31 → _target to be set_ | Measures the time lost to off-platform workarounds, which is the strategic outcome |
+| Workflow completion rate through Shift Handoff | Secondary | 31% → _target to be set_ | Shows whether more coordinators complete the daily workflow in RouteLogic |
+| Compliance completeness / error rate | Guardrail | _baseline to be set_ | Protects against speed gained by skipping or simplifying required fields |
+| Manager Compliance CSAT | Guardrail | ≥ 3.9 | Protects manager satisfaction with compliance outputs |
+| Core Dispatch CSAT | Guardrail | _baseline to be set_ (currently 4.1) | Protects the step coordinators already rate highly |
+| Coordinator NPS | Long-term (outside 6-week window) | +18 → restore toward baseline; currently −12 | Tracks whether the outcome restores coordinator loyalty |
+| Enterprise churn risk | Long-term (outside 6-week window) | _baseline to be set_ | Tracks whether complexity-driven churn risk declines |
 
 ## Evidence reconciliation
 
