@@ -1,5 +1,7 @@
 # Competitive Analysis & Journey Map
 
+Update (Module 3): the friction narrowed from reassignment lag to compliance logging because Snapshot 2 showed compliance as the largest measured leak (14.6 vs 3.0 min); the dispatch-lag friction below is kept as the discovery record and parked as B6 in Later.
+
 > **Module 2 · Lab 2 · ★ Deliverable 2.** Builds on `ai-synthesis.md` and `problem-hook.md`.
 
 ## Responses
