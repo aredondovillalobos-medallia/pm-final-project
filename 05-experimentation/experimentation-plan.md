@@ -4,16 +4,16 @@
 | Parameter | Decision |
 |---|---|
 | Feature under test | B1a – One-Click Compliance Checklist v1: The checklist is automatically pre-filled with information from the dispatch record. Fields that are missing, invalid, or do not meet compliance rules are displayed first, while valid fields are grouped in a collapsed summary showing their data sources. The coordinator reviews a summary of all fields and confirms the checklist in one action. The saved compliance record remains unchanged from today's version, and timing data is captured in a separate measurement log (PRD FR1–FR7). |
-| Persona | Fleet coordinators or dispatchers at regional fleets or mid-sized 3PLs who manage the daily dispatch workflow from start to finish (Module 2). The test population includes coordinators at the three pilot accounts. |
+| Persona | Fleet coordinators or dispatchers at regional fleets or mid-sized 3PLs who manage the daily dispatch workflow from start to finish. The test population includes coordinators at the three pilot accounts. |
 | Expected outcome | Coordinators spend less time on manual workarounds and complete compliance checks faster without increasing the error rate. |
 | Primary success metric | Average compliance-check time per coordinator, measured in minutes from the moment the checklist is opened until it is confirmed, using timestamps from the measurement log. Abandoned checks are tracked separately and excluded from the average. |
 | Baseline rate | 14.6 minutes (Snapshot 2, "Log Compliance Checks"), compared to a benchmark of 3.0 minutes. This is the baseline for planning purposes only. It will be replaced by the actual baseline collected during the two weeks before the pilot, using the same unit of measurement |
 | Guardrail metric | Compliance error rate (definition owned by the CS lead; not defined in our files) |
 | Guardrail boundary | Must not exceed control by more than +10% relative (placeholder; recalibrate in absolute terms from the pre-pilot baseline).  Hard stop: any saved record with a mandatory-field violation or an inferred value |
 | Second guardrail | Abandoned-check rate: Must not exceed the control group's rate by more than 15% (relative increase). This is a provisional threshold that will be adjusted based on the pre-pilot baseline.  This guardrail ensures that the improvement in average compliance-check time is not achieved by abandoning more complex checks, since abandoned checks are excluded from the average. |
-| Minimum Detectable Effect | -4.4 min |
-| Sample size per arm | 44 coordinators per arm |
-| Traffic split | 50/50 |
+| Minimum Detectable Effect | 30% reduction (4.4 min): 14.6 to 10.2 min or less; floor from hypothesis-and-metrics.md |
+| Sample size per arm | About 44 coordinators per arm (88 total), assuming an SD of about 7.3 min (50% of the mean), 80% power, 5% significance; range 21 (SD 5) to 82 (SD 10). Computed with the continuous-metric formula because the builder's calculator is for percentage metrics; replace the SD with the pre-pilot baseline SD. |
+| Traffic split | 50/50, randomized by coordinator (not by check), stratified by account |
 | Test duration | 28 days (4 full weekly cycles) |
 | Significance threshold | p < 0.05 (95%), two-sided, no deviation |
 
@@ -72,13 +72,10 @@ The only visible difference between the two groups will be the compliance step U
 Risks to manage: Coordinators assigned to different groups within the same account may share tips, potentially influencing the results. Providing additional training only to the treatment group could also affect the outcome, making it difficult to determine whether the improvement comes from the new UI or the training.
 
 ## Hypothesis
-> I believe that B1a – One-Click Compliance Checklist v1: The checklist is automatically pre-filled with information from the dispatch record. Fields that are missing, invalid, or do not meet compliance rules are displayed first, while valid fields are grouped in a collapsed summary showing their data sources. The coordinator reviews a summary of all fields and confirms the checklist in one action. The saved compliance record remains unchanged from today's version, and timing data is captured in a separate measurement log (PRD FR1–FR7). for Fleet coordinators or dispatchers at regional fleets or mid-sized 3PLs who manage the daily dispatch workflow from start to finish (Module 2). The test population includes coordinators at the three pilot accounts. will result in Coordinators spend less time on manual workarounds and complete compliance checks faster without increasing the error rate., as measured by a -4.4 min change in Average compliance-check time per coordinator, measured in minutes from the moment the checklist is opened until it is confirmed, using timestamps from the measurement log. Abandoned checks are tracked separately and excluded from the average. within 28 days (4 full weekly cycles). We will protect Compliance error rate (definition owned by the CS lead; not defined in our files) throughout the test.
+> I believe that the One-Click Compliance Checklist v1 (pre-filled, exceptions-first, explicit confirm) for fleet coordinators at the 3 pilot accounts will result in less time lost to manual workarounds, as measured by a 30% reduction (4.4 min, 14.6 to 10.2 min or less) in average compliance-check time per coordinator within 28 days. We will protect the compliance error rate (no more than +10% relative to control) and the abandoned-check rate (no more than +15% relative) throughout the test.
 
 ## Shipping criteria
-> We will **ship** if Average compliance-check time per coordinator, measured in minutes from the moment the checklist is opened until it is confirmed, using timestamps from the measurement log. Abandoned checks are tracked separately and excluded from the average. improves by ≥ -4.4 min at p < 0.05 (95%), two-sided, no deviation and Compliance error rate (definition owned by the CS lead; not defined in our files) does not reach Must not exceed control by more than +10% relative (placeholder; recalibrate in absolute terms from the pre-pilot baseline).  Hard stop: any saved record with a mandatory-field violation or an inferred value after 28 days (4 full weekly cycles).
-> We will **iterate** if direction is positive but lift is below the MDE.
-> We will **kill** if the primary metric shows no improvement or moves negatively.
-> The read date is fixed at the end of 28 days (4 full weekly cycles), no results reviewed before this date.
+> We will SHIP if average compliance-check time improves by at least 4.4 min (30%) at p < 0.05, the compliance error rate does not exceed control by more than +10% relative, abandonment stays within +15% relative, and no saved record violates a mandatory-field rule, after 28 days. We will ITERATE if direction is positive but the reduction is 10-29% (below the MDE). We will INVESTIGATE if the primary metric improves but a guardrail breaks, or accounts or segments move in opposite directions. We will KILL if the reduction is under 10%, shows no improvement, or moves negatively. The read date is fixed at day 28; no results are reviewed before then. The 2-week readout and go/no-go follow at week 6.
 
 ## Open items and assumptions
 
