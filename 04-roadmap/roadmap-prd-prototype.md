@@ -186,4 +186,4 @@ The pilot runs at three accounts for four weeks, then a two-week readout. Every 
 
 _A visual or interactive model of your proposed solution._
 
-**Prototype:** [`04-roadmap/prototype.html`](04-roadmap/prototype.html). It demonstrates the core flow: pre-filled checklist, exceptions-only review, explicit confirm with a summary, and logged time per check.
+**Prototype:** [https://aredondovillalobos-medallia.github.io/pm-final-project/04-roadmap/prototype.html](https://aredondovillalobos-medallia.github.io/pm-final-project/04-roadmap/prototype.html). It demonstrates the core flow: pre-filled checklist, exceptions-only review, explicit confirm with a summary, and logged time per check.
