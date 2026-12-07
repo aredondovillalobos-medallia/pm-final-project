@@ -10,7 +10,7 @@
 | Baseline rate | 14.6 minutes (Snapshot 2, "Log Compliance Checks"), compared to a benchmark of 3.0 minutes. This is the baseline for planning purposes only. It will be replaced by the actual baseline collected during the two weeks before the pilot, using the same unit of measurement |
 | Guardrail metric | Compliance error rate (definition owned by the CS lead; not defined in our files) |
 | Guardrail boundary | Must not exceed control by more than +10% relative (placeholder; recalibrate in absolute terms from the pre-pilot baseline).  Hard stop: any saved record with a mandatory-field violation or an inferred value |
-| Second guardrail | Abandoned-check rate: Must not exceed the control group's rate by more than 15% (relative increase). This is a provisional threshold that will be adjusted based on the pre-pilot baseline.  This guardrail ensures that the improvement in average compliance-check time is not achieved by abandoning more complex checks, since abandoned checks are excluded from the average. |
+| Second guardrail | Abandoned-check rate: Must not exceed control by more than +15% relative (placeholder; recalibrate in absolute terms from the pre-pilot baseline).  This guardrail ensures that the improvement in average compliance-check time is not achieved by abandoning more complex checks, since abandoned checks are excluded from the average. |
 | Minimum Detectable Effect | 30% reduction (4.4 min): 14.6 to 10.2 min or less; floor from hypothesis-and-metrics.md |
 | Sample size per arm | About 44 coordinators per arm (88 total), assuming an SD of about 7.3 min (50% of the mean), 80% power, 5% significance; range 21 (SD 5) to 82 (SD 10). Computed with the continuous-metric formula because the builder's calculator is for percentage metrics; replace the SD with the pre-pilot baseline SD. |
 | Traffic split | 50/50, randomized by coordinator (not by check), stratified by account |
@@ -22,32 +22,19 @@
   - Snapshot 2 shows that this step takes 14.6 minutes compared to a benchmark of 3.0 minutes. The additional 11.6 minutes account for around 39% of the total workflow time gap (29.8 minutes). Only 48% of coordinators reach this step, and Coordinator Compliance CSAT is 2.2.
   - Research also shows that coordinators already rely on a WhatsApp group to manage dispatch activities (UXR-02).
 - **Variant (B):** The One-Click Compliance Checklist v1 replaces the current compliance step.
-
-User flow:
-
-Screen 1 – Daily checks: Displays today's compliance checks with Ready or Needs Attention status indicators.
-
-Screen 2 – Checklist review: Displays exceptions at the top and valid fields in a collapsed summary with data source labels. The "Review and confirm" button remains disabled until all exceptions are resolved. The coordinator then reviews a summary of all fields and can select Confirm or Back.
-
-Screen 3 – Confirmation: Displays the elapsed time and provides an Undo option within the same session.
-
-Functional requirements:
-
-FR1: Pre-fill 100% of mapped fields without inferring values.
-
-FR2: Display exceptions first.
-
-FR3: Prevent confirmation when mandatory fields are empty after trimming spaces.
-
-FR4: Require explicit confirmation from the coordinator.
-
-FR5: Keep the existing compliance record structure unchanged.
-
-FR6: Capture measurement data in a separate log.
-
-FR7: Keep existing compliance rules unchanged.
-
-Test limitation: B1a is a single feature, but all its components will be released together. If the test is successful, we will be able to measure the overall impact but not identify which individual component contributed most to the improvement.
+  - User flow:
+    - Screen 1 – Daily checks: Displays today's compliance checks with Ready or Needs Attention status indicators.
+    - Screen 2 – Checklist review: Displays exceptions at the top and valid fields in a collapsed summary with data source labels. The "Review and confirm" button remains disabled until all exceptions are resolved. The coordinator then reviews a summary of all fields and can select Confirm or Back.
+    - Screen 3 – Confirmation: Displays the elapsed time and provides an Undo option within the same session.
+  - Functional requirements:
+    - FR1: Pre-fill 100% of mapped fields without inferring values.
+    - FR2: Display exceptions first.
+    - FR3: Prevent confirmation when mandatory fields are empty after trimming spaces.
+    - FR4: Require explicit confirmation from the coordinator.
+    - FR5: Keep the existing compliance record structure unchanged.
+    - FR6: Capture measurement data in a separate log.
+    - FR7: Keep existing compliance rules unchanged.
+  - Test limitation: B1a is a single feature, but all its components will be released together. If the test is successful, we will be able to measure the overall impact but not identify which individual component contributed most to the improvement.
 - **Held constant (isolation check):** Both control and treatment groups will have the same:
   - Application version and release.
   - Dispatch record data and field mapping.
