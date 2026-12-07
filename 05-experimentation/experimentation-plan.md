@@ -19,9 +19,8 @@
 
 ## Control vs. Variant
 - **Control (A):** In the current compliance workflow, coordinators manually re-enter driver, vehicle, route, and shift information from the dispatch record and review it line by line.
-
-Snapshot 2 shows that this step takes 14.6 minutes compared to a benchmark of 3.0 minutes. The additional 11.6 minutes account for around 39% of the total workflow time gap (29.8 minutes). Only 48% of coordinators reach this step, and Coordinator Compliance CSAT is 2.2.
-Research also shows that coordinators already rely on a WhatsApp group to manage dispatch activities (UXR-02).
+  - Snapshot 2 shows that this step takes 14.6 minutes compared to a benchmark of 3.0 minutes. The additional 11.6 minutes account for around 39% of the total workflow time gap (29.8 minutes). Only 48% of coordinators reach this step, and Coordinator Compliance CSAT is 2.2.
+  - Research also shows that coordinators already rely on a WhatsApp group to manage dispatch activities (UXR-02).
 - **Variant (B):** The One-Click Compliance Checklist v1 replaces the current compliance step.
 
 User flow:
@@ -50,22 +49,14 @@ FR7: Keep existing compliance rules unchanged.
 
 Test limitation: B1a is a single feature, but all its components will be released together. If the test is successful, we will be able to measure the overall impact but not identify which individual component contributed most to the improvement.
 - **Held constant (isolation check):** Both control and treatment groups will have the same:
-
-Application version and release.
-
-Dispatch record data and field mapping.
-
-Required checks and compliance rules (FR7).
-
-Compliance record structure (FR5).
-
-Dispatch Board, Route Optimizer, Shift Handoff, and Daily Report workflows.
-
-Notifications and WhatsApp coordination channel.
-
-Onboarding and briefing provided by the CS lead.
-
-Time tracking through the measurement log.
+  - Application version and release.
+  - Dispatch record data and field mapping.
+  - Required checks and compliance rules (FR7).
+  - Compliance record structure (FR5).
+  - Dispatch Board, Route Optimizer, Shift Handoff, and Daily Report workflows.
+  - Notifications and WhatsApp coordination channel.
+  - Onboarding and briefing provided by the CS lead.
+  - Time tracking through the measurement log.
 
 The only visible difference between the two groups will be the compliance step UI.
 
@@ -83,9 +74,9 @@ Risks to manage: Coordinators assigned to different groups within the same accou
 2. **Pre-pilot baseline:** The baseline must report mean, standard deviation, and the same unit as the primary metric (minutes, from checklist open to confirm). The 14.6-minute figure is a planning placeholder only.
 3. **Compliance error rate:** The definition and baseline are owned by the CS lead. They must be provided before the guardrail can be measured.
 4. **Tolerances:** The +10% (compliance error rate) and +15% (abandoned-check rate) thresholds are placeholders. Recalibrate both in absolute terms from the pre-pilot baseline.
-5. **Contamination within accounts:** The plan must prevent coordinators in the same account from sharing tips across arms. Mitigation design is still to be defined.
+5. **Contamination within accounts:** Pilot coordinators are asked not to discuss the new checklist across teams during the 28 days, the CS lead logs any reported sharing, and the readout compares the effect within and across accounts as a sensitivity check.
 6. **Equal briefing:** Both arms receive the same briefing from the CS lead, so training is not a difference between arms.
 7. **Bundled variant:** The variant combines several parts of one feature (FR1–FR7). The result measures the feature as a whole and cannot attribute the lift to any single component.
 8. **Measurement log in both arms:** The measurement log must run in both control and variant so that the primary metric and abandoned-check rate are captured the same way in each arm.
-9. **CSAT guardrails:** Coordinator Compliance CSAT is monitored and reported at the readout only. It is not decision-binding because the survey sample is too small to support a decision.
+9. **CSAT guardrails:** Manager Compliance CSAT (baseline 3.9) and Coordinator Core Dispatch CSAT (baseline 4.1) are monitored and reported at the readout only; they are not decision-binding because the survey sample is too small. Coordinator Compliance CSAT (baseline 2.2) is tracked as an outcome, not a guardrail.
 10. **Method:** Feature-flagged A/B test, randomized at the coordinator level.
