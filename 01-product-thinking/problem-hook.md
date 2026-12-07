@@ -49,6 +49,8 @@ For **regional fleet coordinators, and the enterprise buyers who depend on their
 
 Based on coordinator workflow data (compliance checks take 14.6 min vs a 3.0-min benchmark, with only 48% of coordinators reaching that step) and M2 evidence that dispatchers run real coordination off-platform (UXR-02), I believe that streamlining the compliance-check step for fleet coordinators will result in less time lost to manual workarounds, as measured by a 30% reduction in average compliance-check time. I will protect Manager Compliance CSAT (3.9) and will make a go/no-go decision after 6 weeks.
 
+How it evolved from the Module 1 hook: the enterprise-defection risk still holds; the specific friction narrowed from reassignment during disruptions to compliance logging, because the Module 3 data identified it as the largest measured leak (about 39% of the 29.8-minute workflow gap, my calculation). The dispatch-lag friction is parked as B6. Evidence limits: no Module 2 research note mentions compliance, so the link is quantitative only and needs validation with coordinator interviews; the 30% target and 6-week window are proposed bets.
+
 ## Link to full artifact
 
 [Problem Hook Builder export](https://github.com/aredondovillalobos-medallia/pm-final-project/blob/main/01-product-thinking/problem-hook.md)
